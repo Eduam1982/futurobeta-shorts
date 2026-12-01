@@ -42,6 +42,8 @@ def draw_captions(fr, t, chunks, y=1700):
     f = F(66, "ExtraBold")
     lines = wrap(" ".join(g), f, 940)
     yy = y - (len(lines) - 1) * 42
+    wmax = max(f.getlength(l) for l in lines) + 28 * 6
+    ly, ld = layer(); ld.rounded_rectangle((VW / 2 - wmax / 2 - 30, yy - 56, VW / 2 + wmax / 2 + 30, yy + (len(lines) - 1) * 84 + 56), 26, fill=(0, 0, 0, 130)); fr.alpha_composite(ly)
     idx = 0
     for l in lines:
         ws = l.split()
