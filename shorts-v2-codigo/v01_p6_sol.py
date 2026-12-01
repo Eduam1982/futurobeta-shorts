@@ -3,7 +3,7 @@ import sys
 from kit import *
 
 V = "/home/claude/video01/"
-t0, dur, sents = sents_from(V + "timeline.json", ["solar"])
+segs, dur, sents = sents_from(V + "timeline.json", ["solar"])
 SUB = {"dos mil veintiuno": "2021", "cincuenta a ciento cincuenta": "50 a 150",
        "mil ochocientos cincuenta y nueve": "1859", "mil novecientos veintiuno": "1921"}
 for s in sents:
@@ -266,7 +266,7 @@ BEATS = [(0.0, b_hook), (st[1] - 0.15, b_candidato), (st[2] - 0.15, b_estudio), 
          (st[3] - 0.15, b_cable), (st[4] - 0.15, b_historia), (st[5] - 0.15, b_final)]
 
 SPEC = dict(out="Short06_sol_apaga_internet_p6.mp4", voz=V + "voz_fran.wav", music=V + "music.wav", cta=V + "fran/cta.wav",
-            t0=t0, dur=dur, sents=sents, beats=BEATS, title="¿EL SOL PUEDE APAGAR INTERNET?", parte="PARTE 6 DE 7",
+            segs=segs, dur=dur, sents=sents, beats=BEATS, title="¿EL SOL PUEDE APAGAR INTERNET?", parte="PARTE 6 DE 7",
             hook=[("EL SOL PUEDE", WHITE, 110), ("APAGAR", RED, 190), ("INTERNET", YEL, 140)], next_txt="SIGUE LA PARTE 7")
 
 if __name__ == "__main__":

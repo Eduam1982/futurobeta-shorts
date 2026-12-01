@@ -172,13 +172,17 @@ def render(spec):
         p.stdin.write(frame(n / FPS).tobytes())
     p.stdin.close()
     if p.wait() != 0: raise SystemExit("ffmpeg falló")
-    t0 = spec["t0"]; voz = spec["voz"]; mus = spec["music"]
+    segs = spec["segs"]; t0 = segs[0][0]; voz = spec["voz"]; mus = spec["music"]
     extra = []
+    n = len(segs)
+    fc = "[1:a]asplit=%d%s;" % (n, "".join(f"[s{i}]" for i in range(n))) if n > 1 else "[1:a]anull[s0];"
+    fc += "".join(f"[s{i}]atrim={a}:{b},asetpts=PTS-STARTPTS,afade=t=in:d=0.03,afade=t=out:st={b - a - 0.03}:d=0.03[t{i}];" for i, (a, b) in enumerate(segs))
+    pieces = "".join(f"[t{i}]" for i in range(n))
     if env is not None:
-        fc = (f"[1:a]atrim={t0}:{t0 + total},asetpts=PTS-STARTPTS[vb];[3:a]adelay=200|200[ct];[vb][ct]concat=n=2:v=0:a=1,apad=whole_dur={T}[v0];")
+        fc += f"[3:a]adelay=200|200[ct];{pieces}[ct]concat=n={n + 1}:v=0:a=1,apad=whole_dur={T}[v0];"
         extra = ["-i", spec["cta"]]
     else:
-        fc = f"[1:a]atrim={t0}:{t0 + total},asetpts=PTS-STARTPTS,apad=whole_dur={T}[v0];"
+        fc += f"{pieces}concat=n={n}:v=0:a=1,apad=whole_dur={T}[v0];"
     fc += (f"[2:a]atrim={t0}:{t0 + T},asetpts=PTS-STARTPTS,apad=whole_dur={T},volume=0.22,afade=t=out:st={T - 0.8}:d=0.8[m];"
            "[v0]asplit=2[v][sc];[m][sc]sidechaincompress=threshold=0.04:ratio=5:attack=20:release=400[md];"
            "[v][md]amix=inputs=2:normalize=0,loudnorm=I=-14:TP=-1.5[a]")
@@ -189,14 +193,18 @@ def render(spec):
     print("short", out, round(T, 1), "s")
 
 
-def sents_from(timeline, ids, t_off=0.2):
-    """frases de las escenas ids (en orden) con tiempos relativos al inicio del Short; devuelve (t0_voz, dur, sents)"""
+def sents_from(timeline, ids, t_off=0.2, skip=0):
+    """frases de las escenas ids (en orden) con tiempos relativos al Short.
+    Devuelve (segs, dur, sents): segs = trozos [ini, fin] de la voz (segundos absolutos) que se concatenan."""
     tl = {s["id"]: s for s in json.load(open(timeline))}
-    t0 = tl[ids[0]]["start"] + t_off
-    out = []
-    for i in ids:
-        s = tl[i]
-        for x in s["sents"]:
-            out.append(dict(text=x["text"], start=s["start"] + x["start"] - t0, end=s["start"] + x["end"] - t0))
-    dur = out[-1]["end"] + 0.45
-    return t0, dur, out
+    segs, out, cur = [], [], 0.0
+    for n, i in enumerate(ids):
+        sc = tl[i]
+        ss = sc["sents"][skip:] if n == 0 else sc["sents"]
+        a = sc["start"] + (ss[0]["start"] - 0.15 if n == 0 and skip else (t_off if n == 0 else 0))
+        b = sc["start"] + sc["dur"]
+        if n == len(ids) - 1: b = min(b, sc["start"] + ss[-1]["end"] + 0.45)
+        for x in ss:
+            out.append(dict(text=x["text"], start=cur + sc["start"] + x["start"] - a, end=cur + sc["start"] + x["end"] - a))
+        segs.append([round(a, 3), round(b, 3)]); cur += b - a
+    return segs, cur, out
