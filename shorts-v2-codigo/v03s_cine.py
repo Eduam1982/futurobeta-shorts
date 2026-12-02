@@ -1,7 +1,7 @@
 """Video 03 (¿qué pasaría si el mundo se queda sin chips?) — 7 Shorts formato CINE v3.
 Uso: python3 v03s_cine.py N            -> render final shorts/V03S<N>_cine.mp4
      python3 v03s_cine.py N 1.0 5.2 ... -> cuadros de revisión"""
-import sys, math, random
+import sys, math, random, json
 from kit_cine import *
 from kit_cine import V
 
@@ -620,31 +620,34 @@ def s7_2(lt, D):
 
 def s7_3(lt, D):
     fr = bg_dusk(lt, D, 600, 1450, 1.12, 1.18); dark(fr, 90)
-    span = D / 4
-    if lt < span:
+    txt = "Cada máquina tiene unas cien mil piezas, y trasladarla exige tres aviones de carga, cuarenta contenedores y veinte camiones."
+    du = json.load(open("/home/claude/v03s/lines7.json"))[2][1]
+    tp = lambda w: du * txt.index(w) / len(txt)
+    t_av, t_co, t_ca = tp("tres aviones"), tp("cuarenta"), tp("veinte")
+    if lt < t_av:
         big_machine(fr, lt, 540, 1000, 0.8)
-        r = random.Random(5); k = seg(lt, 0.3, span)
+        r = random.Random(5); k = seg(lt, 0.3, t_av)
         for i in range(60):
             a = r.uniform(0, 6.28); dd = r.uniform(200, 520) * k
             x, y = 540 + math.cos(a) * dd, 1000 + math.sin(a) * dd
             ImageDraw.Draw(fr).rectangle((x - 8, y - 8, x + 8, y + 8), fill=(200, 205, 220))
-        counter(fr, lt, 0.2, span, 100000, 1550, "{:,}", "", 130, YEL, label="PIEZAS")
-    elif lt < 2 * span:
-        l2 = lt - span
-        for i in range(3): paste_c(fr, plane(lt, 520), lerp(1300, 300, ease_out(seg(l2, i * 0.3, i * 0.3 + 1.2))), 700 + i * 220)
-        big_text(fr, "3 AVIONES", 1550, 120, YEL, seg(l2, 0.1, 0.4))
-    elif lt < 3 * span:
-        l3 = lt - 2 * span; n = int(40 * seg(l3, 0.1, span - 0.2))
+        counter(fr, lt, 0.2, 1.6, 100000, 1550, "{:,}", "", 130, YEL, label="PIEZAS")
+    elif lt < t_co:
+        l2 = lt - t_av
+        for i in range(3): paste_c(fr, plane(lt, 520), lerp(1300, 380, ease_out(seg(l2, i * 0.2, i * 0.2 + 0.9))), 700 + i * 220)
+        big_text(fr, "3 AVIONES", 1550, 120, YEL, seg(l2, 0.0, 0.3))
+    elif lt < t_ca:
+        l3 = lt - t_co; n = int(40 * ease_out(seg(l3, 0.0, max(t_ca - t_co - 0.2, 0.4))))
         cols = [(200, 60, 50), (60, 120, 200), (230, 170, 40), (60, 160, 90)]
         for i in range(n):
             x = 180 + (i % 5) * 180; y = 1350 - (i // 5) * 85
             paste_c(fr, V.container_box(cols[i % 4], 170), x, y)
-        big_text(fr, f"{n} CONTENEDORES", 560, 100, YEL, seg(l3, 0.1, 0.4))
+        big_text(fr, "40 CONTENEDORES", 560, 100, YEL, seg(l3, 0.0, 0.3))
     else:
-        l4 = lt - 3 * span; n = 1 + int(19 * seg(l4, 0.1, span - 0.2))
-        for i in range(min(n, 4)):
-            paste_c(fr, truck(lt, 480), lerp(1400, 300 + i * 0, ease_out(seg(l4, i * 0.25, i * 0.25 + 0.8))), 900 + i * 190)
-        big_text(fr, f"{n} CAMIONES", 560, 110, YEL, seg(l4, 0.1, 0.4))
+        l4 = lt - t_ca
+        for i in range(4):
+            paste_c(fr, truck(lt, 480), lerp(1400, 300, ease_out(seg(l4, i * 0.15, i * 0.15 + 0.7))), 900 + i * 190)
+        big_text(fr, "20 CAMIONES", 560, 110, YEL, seg(l4, 0.0, 0.3))
     return fr
 
 def s7_4(lt, D):
