@@ -261,6 +261,23 @@ def cta_frame(t, dur, env):
     tag(fr, t, 0.4, 540, 1580, "VIDEO COMPLETO EN EL CANAL", YEL)
     return fr
 
+def end_frame(t, dur, share):
+    fr = bg_world(560, 1500, 1.12 + 0.02 * t); dark(fr, 140)
+    glow(fr, 540, 900, 1000, (60, 140, 255), 110)
+    k = ease_back(clamp(t / 0.35), 2)
+    hm = host(t, 0.0, "happy", wave=True, scale=1.0); hm = img_scale(hm, 0.9 * (0.4 + 0.6 * k))
+    fr.alpha_composite(hm, (int(540 - hm.width / 2), int(700 - hm.height / 2)))
+    big_text(fr, "ENVÍASELO A", 1130, 78, WHITE, seg(t, 0.05, 0.35))
+    big_text(fr, share, 1230, 70, YEL, seg(t, 0.15, 0.45))
+    tc = 0.9; pressed = t > tc
+    btn = Image.new("RGBA", (560, 130), (0, 0, 0, 0)); d = ImageDraw.Draw(btn)
+    d.rounded_rectangle((0, 0, 559, 129), 65, fill=(90, 96, 112) if pressed else (230, 40, 40))
+    f = F(56, "ExtraBold"); txt = "SUSCRITO" if pressed else "SUSCRÍBETE"
+    d.text((280 - f.getlength(txt) / 2, 32), txt, font=f, fill=WHITE)
+    paste_c(fr, img_scale(btn, (0.92 if tc < t < tc + 0.12 else 1.0) * (0.5 + 0.5 * ease_back(clamp((t - 0.2) / 0.35)))), 540, 1460, clamp((t - 0.2) * 4))
+    if pressed: glow(fr, 540, 1460, 600 * seg(t, tc, tc + 0.3), (255, 220, 120), 150 * (1 - seg(t, tc + 0.3, tc + 1.0)))
+    return fr
+
 # ---------------- render ----------------
 SPLIT = lambda t: [p for p in re.split(r'(?<=[.!?])\s+(?=[¿¡A-ZÁÉÍÓÚÑ])', t.strip()) if p]
 
