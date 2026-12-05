@@ -282,20 +282,23 @@ def end_frame(t, dur, share):
 SPLIT = lambda t: [p for p in re.split(r'(?<=[.!?])\s+(?=[¿¡A-ZÁÉÍÓÚÑ])', t.strip()) if p]
 
 class Short:
-    def __init__(self, n, scenes, music_off=0.0):
-        self.n = n; self.scenes = scenes
-        TX = open("/home/claude/v03s/textos.txt").read().strip().split("\n")
+    def __init__(self, n, scenes, music_off=0.0, base="/home/claude/v03s", share=None):
+        self.n = n; self.scenes = scenes; self.share = share
+        TX = open(f"{base}/textos.txt").read().strip().split("\n")
         self.sents = SPLIT(TX[n - 1])
-        self.lines = json.load(open(f"/home/claude/v03s/lines{n}.json"))
+        self.lines = json.load(open(f"{base}/lines{n}.json"))
         assert len(self.sents) == len(self.lines) == len(scenes), (len(self.sents), len(self.lines), len(scenes))
-        self.voz = f"/home/claude/v03s/voz/S{n}.wav"
+        self.voz = f"{base}/voz/S{n}.wav"
         vd = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", self.voz], capture_output=True, text=True).stdout)
         self.vend = LEAD + vd + 0.35
         self.starts = [0.0] + [LEAD + s for s, _ in self.lines[1:]] + [self.vend]
         self.chunks = chunks_for(self.sents, self.lines)
         self.cta = "/home/claude/v03s/voz/cta.wav"
-        self.env, cl = load_env(self.cta)
-        self.cta_dur = cl + 0.7
+        if share:
+            self.env, self.cta_dur = None, 2.0
+        else:
+            self.env, cl = load_env(self.cta)
+            self.cta_dur = cl + 0.7
         self.T = self.vend + self.cta_dur
         self.music_off = music_off
 
@@ -311,7 +314,7 @@ class Short:
 
     def frame(self, t):
         if t >= self.vend:
-            fr = cta_frame(t - self.vend, self.cta_dur, self.env)
+            fr = end_frame(t - self.vend, self.cta_dur, self.share) if self.share else cta_frame(t - self.vend, self.cta_dur, self.env)
             if t < self.vend + XF:
                 prev = self.scene_at(len(self.scenes) - 1, self.vend - 0.01)
                 k = ease_in_out(seg(t, self.vend, self.vend + XF)); fr.putalpha(int(255 * k)); prev.alpha_composite(fr); fr = prev
@@ -339,14 +342,22 @@ class Short:
             for b in pool.imap(_rf, range(n), chunksize=6): p.stdin.write(b)
         p.stdin.close()
         if p.wait() != 0: raise SystemExit("ffmpeg falló")
-        T = self.T; mo = self.music_off
-        fc = (f"[1:a]adelay={int(LEAD*1000)}|{int(LEAD*1000)}[vz];[3:a]adelay={int(self.vend*1000 + 150)}|{int(self.vend*1000 + 150)}[ct];"
-              f"[vz][ct]amix=inputs=2:normalize=0,apad=whole_dur={T}[v0];"
-              f"[2:a]atrim={mo}:{mo + T},asetpts=PTS-STARTPTS,apad=whole_dur={T},volume=0.22,afade=t=in:d=0.6,afade=t=out:st={T - 0.9}:d=0.9[m];"
-              "[v0]asplit=2[v][sc];[m][sc]sidechaincompress=threshold=0.04:ratio=5:attack=20:release=400[md];"
-              "[v][md]amix=inputs=2:normalize=0,loudnorm=I=-14:TP=-1.5[a]")
-        subprocess.run(["ffmpeg", "-nostdin", "-y", "-loglevel", "error", "-i", mudo, "-i", self.voz, "-i", "/home/claude/video03/music.wav", "-i", self.cta,
-                        "-filter_complex", fc, "-map", "0:v", "-map", "[a]", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-ar", "48000",
+        T = self.T; mo = self.music_off; L = int(LEAD * 1000)
+        if self.share:
+            fc = (f"[1:a]adelay={L}|{L},apad=whole_dur={T}[v0];"
+                  f"[2:a]atrim={mo}:{mo + T},asetpts=PTS-STARTPTS,apad=whole_dur={T},volume=0.22,afade=t=in:d=0.6,afade=t=out:st={T - 1.0}:d=1.0[m];"
+                  "[v0]asplit=2[v][sc];[m][sc]sidechaincompress=threshold=0.04:ratio=5:attack=20:release=400[md];"
+                  "[v][md]amix=inputs=2:normalize=0,loudnorm=I=-14:TP=-1.5[a]")
+            ins = ["-i", mudo, "-i", self.voz, "-i", "/home/claude/video03/music.wav"]
+        else:
+            fc = (f"[1:a]adelay={L}|{L}[vz];[3:a]adelay={int(self.vend*1000 + 150)}|{int(self.vend*1000 + 150)}[ct];"
+                  f"[vz][ct]amix=inputs=2:normalize=0,apad=whole_dur={T}[v0];"
+                  f"[2:a]atrim={mo}:{mo + T},asetpts=PTS-STARTPTS,apad=whole_dur={T},volume=0.22,afade=t=in:d=0.6,afade=t=out:st={T - 0.9}:d=0.9[m];"
+                  "[v0]asplit=2[v][sc];[m][sc]sidechaincompress=threshold=0.04:ratio=5:attack=20:release=400[md];"
+                  "[v][md]amix=inputs=2:normalize=0,loudnorm=I=-14:TP=-1.5[a]")
+            ins = ["-i", mudo, "-i", self.voz, "-i", "/home/claude/video03/music.wav", "-i", self.cta]
+        subprocess.run(["ffmpeg", "-nostdin", "-y", "-loglevel", "error"] + ins +
+                       ["-filter_complex", fc, "-map", "0:v", "-map", "[a]", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-ar", "48000",
                         "-t", f"{T:.3f}", out + ".part.mp4"], check=True)
         os.replace(out + ".part.mp4", out); os.remove(mudo)
         print("listo", out, round(T, 1), "s")
