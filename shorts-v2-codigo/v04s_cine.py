@@ -148,6 +148,83 @@ def stall(fr, lt, x, base, w=500, col=(60, 150, 220)):
     d.rectangle((x - w / 2 + 20, base - 430, x - w / 2 + 34, base - 260), fill=(200, 200, 210)); d.rectangle((x + w / 2 - 34, base - 430, x + w / 2 - 20, base - 260), fill=(200, 200, 210))
     for i in range(6): d.ellipse((x - w / 2 + 40 + i * 72, base - 300, x - w / 2 + 100 + i * 72, base - 250), fill=[(240, 120, 40), (230, 60, 60), (250, 210, 60), (90, 190, 80)][i % 4])
 
+
+# ======================= v2 (10 dic 2026): estilo del Short de los ríos =======================
+_dark_kit = dark
+def dark(fr, a):  # escenas más claras (se ve mucho en TV)
+    _dark_kit(fr, a * 0.3)
+
+_bg_room_kit = bg_room
+def bg_room(wall=(44, 40, 66), floor=(36, 30, 40), lamp=(255, 200, 140)):
+    w = lerpc(wall, (232, 222, 205), 0.45); fl = lerpc(floor, (190, 160, 130), 0.45)
+    return _bg_room_kit(w, fl, lamp)
+
+def _sky(top, bot, ground, gy=1350, ground2=None):
+    fr = grad(VW, VH, [(0, top), (gy / VH - 0.001, bot), (gy / VH, ground), (1, ground2 or tuple(int(c * 0.7) for c in ground))])
+    return fr
+
+def clouds(fr, lt, y0=380, n=4, seed=1):
+    L = Image.new("RGBA", (VW, VH), (0, 0, 0, 0)); d = ImageDraw.Draw(L); r = random.Random(seed)
+    for i in range(n):
+        x = (r.random() * 1400 + lt * 30 * (1 + i % 2)) % 1500 - 200; y = y0 + r.random() * 260; w = 180 + r.random() * 160
+        for j in range(4): d.ellipse((x + j * w * 0.22, y - (j % 2) * 30, x + j * w * 0.22 + w * 0.45, y + w * 0.28), fill=(255, 255, 255, 200))
+    fr.alpha_composite(L.filter(ImageFilter.GaussianBlur(3)))
+
+def bg_day(lt, D):
+    fr = _sky((90, 160, 235), (190, 225, 250), (110, 175, 90))
+    glow(fr, 820, 420, 500, (255, 240, 180), 120); clouds(fr, lt)
+    return fr
+
+def bg_street(lt, D):
+    fr = _sky((100, 165, 230), (200, 225, 245), (150, 150, 158), 1300, (110, 110, 118))
+    d = ImageDraw.Draw(fr); r = random.Random(3); x = -40 - (lt * 20) % 200
+    while x < VW + 200:
+        w = r.randint(130, 220); h = r.randint(260, 520); c = r.choice([(200, 190, 210), (180, 200, 220), (220, 200, 180), (190, 210, 195)])
+        d.rectangle((x, 1300 - h, x + w, 1300), fill=c)
+        for yy in range(1300 - h + 30, 1290, 60):
+            for xx in range(int(x) + 20, int(x + w) - 20, 50): d.rectangle((xx, yy, xx + 26, yy + 34), fill=(250, 245, 220))
+        x += w + 12
+    d.rectangle((0, 1300, VW, 1340), fill=(200, 200, 205))
+    for i in range(8): d.rectangle((i * 160 - (lt * 120) % 160, 1600, i * 160 + 80 - (lt * 120) % 160, 1614), fill=(240, 240, 240))
+    clouds(fr, lt, 260, 3, 2)
+    return fr
+
+def bg_sunset(lt, D):
+    fr = _sky((80, 70, 150), (255, 170, 110), (90, 80, 110))
+    glow(fr, 540, 1330, 900, (255, 190, 120), 160)
+    return fr
+
+def bg_map(lt, D):
+    return _sky((14, 22, 48), (26, 40, 78), (26, 40, 78), 1919)
+
+BGV = {}
+for _n in "a3 a6 b4 c3 d1 d4 f1 g1".split(): BGV[_n] = bg_street
+for _n in "b5 b6 c4 d3 d5 d7 f6 f7 g2 g9".split(): BGV[_n] = bg_day
+for _n in "a5 c5 d6 e3 g3 g5".split(): BGV[_n] = bg_sunset
+for _n in "a2 b2 c2 d2_ e2 f2".split(): BGV[_n] = bg_map
+
+def hook_card(fr, lt, l1, l2, t1=2.4):
+    """Pregunta GIGANTE en el centro los primeros 2 s (como el Short de los ríos)."""
+    if lt > t1 + 0.3: return
+    a = 1 - seg(lt, t1, t1 + 0.3)
+    L = Image.new("RGBA", (VW, VH), (0, 0, 0, 0))
+    big_text(L, l1, 470, 112, WHITE, ease_back(seg(lt, 0.0, 0.35)))
+    big_text(L, l2, 610, 124, YEL, ease_back(seg(lt, 0.25, 0.6)))
+    if a < 1: L.putalpha(L.getchannel("A").point(lambda v: int(v * a)))
+    fr.alpha_composite(L)
+
+def punch(fr, lt, lines, y0=520, t0=0.1, cols=(WHITE, WHITE, YEL)):
+    """Final con golpe: 3 líneas grandes."""
+    for i, t in enumerate(lines):
+        big_text(fr, t, y0 + i * 130, 104, cols[i % len(cols)], ease_back(seg(lt, t0 + i * 0.35, t0 + i * 0.35 + 0.35)))
+
+def walkers(fr, lt, base=1470, n=3, seed=0, s=0.55):
+    r = random.Random(seed)
+    for i in range(n):
+        sp = r.uniform(110, 170) * (1 if i % 2 == 0 else -1); x0 = r.uniform(0, VW)
+        x = (x0 + lt * sp) % (VW + 300) - 150
+        man(fr, lt, x, base + i * 18, s, skin=r.randint(0, 3), hair=r.randint(0, 4), shirt=r.randint(0, 5), mood="neutral", walk=lt * 9 + i, seed=i)
+
 # ======================= SHORT 1: España, el día que la tarjeta dejó de servir =======================
 def a1(lt, D):
     fr = bg_room((48, 40, 70), (40, 32, 40), (255, 200, 140))
@@ -155,19 +232,21 @@ def a1(lt, D):
     man(fr, lt, 330, 1600, 1.45, skin=1, hair=2, shirt=2, mood="surprised" if bad else "neutral", pose="stand", card=True)
     paste_c(fr, img_scale(pos_terminal(lt, "bad" if bad else "wait"), 1.1), 780, 1180)
     if bad: glow(fr, 780, 1080, 700, (255, 50, 40), 140 * (0.6 + 0.4 * math.sin(lt * 9)))
-    big_text(fr, "¿Y SI TU TARJETA NO SIRVE?", 1720, 74, YEL, seg(lt, 0.6, 1.0))
+    hook_card(fr, lt, "¿Y SI TU TARJETA", "NO SIRVE?")
+    big_text(fr, "RECHAZADA", 1720, 96, RED, seg(lt, 2.4, 2.8))
     return fr
 
 def a2(lt, D):
-    fr = bg_dusk(lt, D, 560, 1400, 1.1, 1.15); dark(fr, 90)
+    fr = BGV["a2"](lt, D); dark(fr, 90)
     map_pin(fr, lt, EUROPA, VW * 1.15, 960, 915, 322, "ESPAÑA", RED, 0.2)
     return fr
 
 def a3(lt, D):
-    fr = bg_dusk(lt, D, 560, 1450, 1.05, 1.12)
+    fr = BGV["a3"](lt, D)
     off = seg(lt, 1.2, 1.6)
     shop(fr, lt, 300, 1500, 440, "CAFÉ", 1 - off); shop(fr, lt, 800, 1500, 440, "SÚPER", 1 - off, (60, 120, 220))
-    dark(fr, 170 * off)
+    walkers(fr, lt, 1560, 3, 1, 0.6)
+    dark(fr, 500 * off)
     paste_c(fr, V.digital("12:33", 120, YEL if off < 0.5 else RED), 540, 760)
     tag(fr, lt, 0.3, 540, 620, "28 DE ABRIL DE 2025", WHITE)
     big_text(fr, "SE FUE LA LUZ", 1700, 96, RED, seg(lt, 1.4, 1.8))
@@ -183,7 +262,7 @@ def a4(lt, D):
     return fr
 
 def a5(lt, D):
-    fr = bg_dusk(lt, D, 600, 1400, 1.12, 1.18); dark(fr, 120)
+    fr = BGV["a5"](lt, D); dark(fr, 120)
     counter(fr, lt, 0.4, 2.2, 34, 900, "-{:,}", " %", 240, RED, label="GASTO DE LAS FAMILIAS")
     d = ImageDraw.Draw(fr); k = seg(lt, 0.4, 2.2)
     d.line([(220, 1250), (540, 1250 + 260 * k), (860, 1250 + 380 * k)], fill=RED, width=22)
@@ -191,9 +270,9 @@ def a5(lt, D):
     return fr
 
 def a6(lt, D):
-    fr = bg_dusk(lt, D, 560, 1450, 1.1, 1.15); dark(fr, 130)
+    fr = BGV["a6"](lt, D); dark(fr, 130)
     shop(fr, lt, 540, 1350, 640, "BAR", 0.45)
-    man(fr, lt, 260, 1640, 1.2, skin=0, hair=1, shirt=1, mood="happy", pose="stand")
+    man(fr, lt, lerp(-100, 260, ease_out(seg(lt, 0, 0.9))), 1640, 1.2, skin=0, hair=1, shirt=1, mood="happy", pose="stand", walk=lt * 9 if lt < 0.9 else None)
     wallet(fr, lt, 470, 1420, seg(lt, 0.4, 0.9), 3, 0.6)
     man(fr, lt, 820, 1640, 1.2, skin=3, hair=3, shirt=4, mood="sad", pose="shrug", card=True, head_shake=seg(lt, 1.0, 2.0))
     big_text(fr, "SOLO EFECTIVO", 1760, 96, YEL, seg(lt, 0.8, 1.2))
@@ -209,21 +288,23 @@ def a8(lt, D):
     fr = bg_room((50, 42, 70), (40, 32, 40), (255, 200, 140))
     man(fr, lt, 360, 1620, 1.4, skin=2, hair=4, shirt=3, mood="surprised", pose="shrug")
     wallet(fr, lt, 780, 1150, seg(lt, 0.2, 0.7), 2, 1.0)
-    qmark(fr, lt, 780, 820, 240)
-    big_text(fr, "¿CUÁNTO TRAES HOY?", 1740, 84, YEL, seg(lt, 0.3, 0.7))
+    punch(fr, lt, ["SIN LUZ", "SIN TARJETA", "SOLO EFECTIVO"])
     return fr
 
 # ======================= SHORT 2: Acapulco después de Otis =======================
 def b1(lt, D):
     fr = bg_dusk(lt, D, 560, 1450, 1.15, 1.2); dark(fr, 150 + 40 * math.sin(lt * 3))
     k = ease_out(seg(lt, 0, 0.5))
-    paste_c(fr, img_scale(V.phone_screen(lt, 400, 760, "error"), lerp(1.3, 1.0, k)), 360, 1000)
-    paste_c(fr, V.bank_card(380), 780, 1150)
-    big_text(fr, "SIN LUZ · SIN SEÑAL", 1720, 84, RED, seg(lt, 0.5, 0.9))
+    paste_c(fr, img_scale(V.phone_screen(lt, 400, 760, "error"), lerp(1.1, 0.8, k)), 300, 1240)
+    paste_c(fr, V.bank_card(260), 560, 1560)
+    man(fr, lt, 820, 1760, 1.2, skin=2, hair=1, shirt=4, mood="surprised", pose="shrug", head_shake=seg(lt, 0.4, 1.6))
+    rain(fr, lt, 0.6, 0.7)
+    hook_card(fr, lt, "¿Y SI NO HAY", "LUZ NI SEÑAL?")
+    big_text(fr, "SIN LUZ · SIN SEÑAL", 1840, 70, RED, seg(lt, 2.4, 2.8))
     return fr
 
 def b2(lt, D):
-    fr = bg_dusk(lt, D, 560, 1400, 1.1, 1.15); dark(fr, 90)
+    fr = BGV["b2"](lt, D); dark(fr, 90)
     map_pin(fr, lt, (230, 180, 700, 560), VW * 1.1, 960, 455, 505, "ACAPULCO", RED, 0.2)
     return fr
 
@@ -240,7 +321,7 @@ def b3(lt, D):
     return fr
 
 def b4(lt, D):
-    fr = bg_dusk(lt, D, 560, 1450, 1.1, 1.15); dark(fr, 160)
+    fr = BGV["b4"](lt, D); dark(fr, 160)
     paste_c(fr, V.bank(0.85, True, lt), 270, 820)
     paste_c(fr, img_scale(V.atm(lt, "FUERA DE SERVICIO", True), 0.75), 800, 840)
     shop(fr, lt, 540, 1800, 600, "SOLO EFECTIVO", 0.7, (60, 150, 90))
@@ -248,7 +329,7 @@ def b4(lt, D):
     return fr
 
 def b5(lt, D):
-    fr = bg_dusk(lt, D, 560, 1500, 1.05, 1.12); dark(fr, 50)
+    fr = BGV["b5"](lt, D); dark(fr, 50)
     d = ImageDraw.Draw(fr)
     d.polygon([(560, 820), (1000, 1000), (120, 1000)], fill=(70, 110, 70)); d.rectangle((160, 1000, 960, 1420), fill=(90, 130, 90))
     d.rounded_rectangle((300, 1040, 820, 1140), 16, fill=(245, 242, 232))
@@ -260,7 +341,7 @@ def b5(lt, D):
     return fr
 
 def b6(lt, D):
-    fr = bg_dusk(lt, D, 560, 1450, 1.12, 1.18); dark(fr, 70)
+    fr = BGV["b6"](lt, D); dark(fr, 70)
     man(fr, lt, 420, 1640, 1.4, skin=2, hair=4, shirt=0, mood="happy", pose="arms_up" if lt > 0.8 else "stand")
     for i in range(3):
         k = seg(lt, 0.3 + i * 0.15, 0.8 + i * 0.15)
@@ -273,8 +354,7 @@ def b7(lt, D):
     fr = bg_room((52, 44, 70), (44, 34, 40), (255, 200, 140))
     jar(fr, lt, 720, 1150, int(1 + 5 * seg(lt, 0.2, 1.2)), 1.2)
     man(fr, lt, 320, 1620, 1.35, skin=1, hair=2, shirt=4, mood="neutral", pose="shrug")
-    qmark(fr, lt, 720, 760, 220)
-    big_text(fr, "¿TIENES ALGO GUARDADO?", 1740, 78, YEL, seg(lt, 0.3, 0.7))
+    punch(fr, lt, ["SIN LUZ", "SIN BANCO", "SOLO EFECTIVO"])
     return fr
 
 # ======================= SHORT 3: India, 86 de cada 100 billetes =======================
@@ -282,20 +362,22 @@ def c1(lt, D):
     fr = bg_room((30, 30, 52), (26, 22, 30), (110, 140, 255)); dark(fr, 40)
     def draw(d, x, y, w, h):
         f = F(int(w * 0.13), "Black"); t = "00:00"; d.text((x - f.getlength(t) / 2, y - h * 0.25), t, font=f, fill=RED)
-    tv(fr, lt, 540, 620, 600, 1.0, draw)
+    tv(fr, lt, 540, 900, 520, 1.0, draw)
+    man(fr, lt, 930, 1780, 0.85, skin=3, hair=2, shirt=1, mood="surprised", pose="arms_up" if lt > 1.0 else "stand")
+    hook_card(fr, lt, "86 DE CADA 100", "BILLETES SIN VALOR")
     for i in range(5):
-        dead_bill(fr, 160 + i * 190, 1150 + (i % 2) * 60, 200, seg(lt, 1.6 + i * 0.25, 2.1 + i * 0.25), (i - 2) * 6)
-    counter(fr, lt, 0.5, 2.0, 86, 1480, "{:,}", " DE CADA 100", 120, YEL, label="BILLETES DEJAN DE VALER")
+        dead_bill(fr, 140 + i * 170, 1240 + (i % 2) * 50, 180, seg(lt, 1.6 + i * 0.25, 2.1 + i * 0.25), (i - 2) * 6)
+    if lt > 2.4: counter(fr, lt, 2.4, 3.6, 86, 1500, "{:,}", " DE CADA 100", 100, YEL, label="BILLETES DEJAN DE VALER")
     return fr
 
 def c2(lt, D):
-    fr = bg_dusk(lt, D, 560, 1400, 1.1, 1.15); dark(fr, 90)
+    fr = BGV["c2"](lt, D); dark(fr, 90)
     map_pin(fr, lt, (1060, 200, 1560, 600), VW * 1.1, 960, 1300, 470, "INDIA", RED, 0.1)
     big_text(fr, "8 DE NOVIEMBRE DE 2016", 1660, 72, YEL, seg(lt, 0.2, 0.5))
     return fr
 
 def c3(lt, D):
-    fr = bg_dusk(lt, D, 560, 1450, 1.08, 1.14); dark(fr, 60)
+    fr = BGV["c3"](lt, D); dark(fr, 60)
     paste_c(fr, V.bank(1.0), 540, 760)
     queue(fr, lt, 90, 1500, 6, 0.75, 180, ["neutral", "sad", "neutral"], 1)
     k = seg(lt, 1.2, 2.2)
@@ -305,7 +387,7 @@ def c3(lt, D):
     return fr
 
 def c4(lt, D):
-    fr = bg_dusk(lt, D, 600, 1450, 1.1, 1.16); dark(fr, 80)
+    fr = BGV["c4"](lt, D); dark(fr, 80)
     paste_c(fr, img_scale(V.atm(lt, "SIN EFECTIVO", True), 0.7), 140, 1050)
     queue(fr, lt, 330, 1450, 5, 0.7, 150, ["sad", "angry", "neutral"], 3)
     man(fr, lt, 780, 1640, 0.95, skin=3, hair=1, shirt=2, mood="angry", head_shake=seg(lt, 1.2, 2.4))
@@ -315,7 +397,7 @@ def c4(lt, D):
     return fr
 
 def c5(lt, D):
-    fr = bg_dusk(lt, D, 600, 1400, 1.12, 1.18); dark(fr, 120)
+    fr = BGV["c5"](lt, D); dark(fr, 120)
     k = seg(lt, 0.3, 2.0)
     n = int(12 * (1 - 0.75 * k) + 0.5)
     for i in range(n): paste_c(fr, V.bill(300, (i * 13) % 20 - 10), 540 + ((i * 29) % 60 - 30), 1250 - i * 34)
@@ -326,8 +408,8 @@ def c6(lt, D):
     fr = bg_room((40, 38, 60), (34, 28, 34), (255, 200, 140))
     d = ImageDraw.Draw(fr); d.rounded_rectangle((120, 1300, 960, 1460), 30, fill=(110, 80, 120)); d.rounded_rectangle((140, 1240, 380, 1320), 30, fill=(240, 240, 248))
     man(fr, lt, 560, 1520, 1.25, skin=2, hair=3, shirt=1, mood="surprised", pose="arms_up" if lt > 0.6 else "stand")
-    for i in range(3): dead_bill(fr, 260 + i * 260, 900 + (i % 2) * 40, 220, seg(lt, 0.3 + i * 0.2, 0.8 + i * 0.2), (i - 1) * 10)
-    big_text(fr, "¿Y SI TU DINERO YA NO SIRVE?", 1720, 70, YEL, seg(lt, 0.4, 0.8))
+    for i in range(3): dead_bill(fr, 260 + i * 280, 820 + (i % 2) * 30, 200, seg(lt, 0.3 + i * 0.2, 0.8 + i * 0.2), (i - 1) * 10)
+    punch(fr, lt, ["UNA NOCHE", "Y TU DINERO", "YA NO VALE"], 420)
     return fr
 
 # ======================= SHORT 4: Nigeria, pagar por tu propio dinero =======================
@@ -340,15 +422,17 @@ def booth(fr, lt, x, base, w=520, sign="EFECTIVO"):
     f = F(int(w * 0.12), "Black"); d.text((x - f.getlength(sign) / 2, base - 492), sign, font=f, fill=(40, 30, 20))
 
 def d1(lt, D):
-    fr = bg_dusk(lt, D, 560, 1450, 1.12, 1.18); dark(fr, 70)
+    fr = BGV["d1"](lt, D); dark(fr, 70)
     booth(fr, lt, 720, 1500, 520)
     man(fr, lt, 280, 1640, 1.3, skin=3, hair=0, shirt=2, mood="angry" if lt > 1.0 else "neutral")
     k = seg(lt, 0.5, 1.2); paste_c(fr, V.bill(200, -10), lerp(380, 640, k), lerp(1150, 1220, k), 1 - seg(lt, 1.2, 1.4))
-    big_text(fr, "¿PAGAR POR TU DINERO?", 1760, 82, YEL, seg(lt, 0.3, 0.7))
+    walkers(fr, lt, 1500, 2, 4, 0.5)
+    hook_card(fr, lt, "¿PAGAR POR", "TU DINERO?")
+    big_text(fr, "COMISIÓN", 1760, 96, RED, seg(lt, 2.4, 2.8))
     return fr
 
 def d2_(lt, D):
-    fr = bg_dusk(lt, D, 560, 1400, 1.1, 1.15); dark(fr, 100)
+    fr = BGV["d2_"](lt, D); dark(fr, 100)
     map_pin(fr, lt, (860, 380, 1160, 640), VW * 1.0, 760, 950, 500, "NIGERIA", RED, 0.1)
     k = seg(lt, 1.2, 2.0)
     dead_bill(fr, lerp(540, 300, k), 1350, 280, k, -6)
@@ -358,7 +442,7 @@ def d2_(lt, D):
     return fr
 
 def d3(lt, D):
-    fr = bg_dusk(lt, D, 560, 1450, 1.08, 1.14); dark(fr, 70)
+    fr = BGV["d3"](lt, D); dark(fr, 70)
     paste_c(fr, V.bank(1.0), 340, 900)
     x = lerp(1250, 760, ease_out(seg(lt, 0.3, 1.6)))
     paste_c(fr, img_scale(V.vehicle("camion", lt), 0.9), x, 1330)
@@ -367,7 +451,7 @@ def d3(lt, D):
     return fr
 
 def d4(lt, D):
-    fr = bg_dusk(lt, D, 600, 1450, 1.1, 1.16); dark(fr, 90)
+    fr = BGV["d4"](lt, D); dark(fr, 90)
     paste_c(fr, img_scale(V.atm(lt, "SIN EFECTIVO", True), 0.8), 200, 1000)
     queue(fr, lt, 400, 1500, 5, 0.75, 150, ["sad", "angry", "neutral"], 0)
     paste_c(fr, clock_img(lt, 9, 0, 240, spin=lt * 4), 820, 700)
@@ -375,7 +459,7 @@ def d4(lt, D):
     return fr
 
 def d5(lt, D):
-    fr = bg_dusk(lt, D, 560, 1450, 1.12, 1.18); dark(fr, 80)
+    fr = BGV["d5"](lt, D); dark(fr, 80)
     booth(fr, lt, 540, 1380, 560)
     man(fr, lt, 260, 1660, 1.0, skin=3, hair=2, shirt=4, mood="sad")
     big_text(fr, "PAGAS 1,500", 640, 96, RED, seg(lt, 0.8, 1.2))
@@ -384,7 +468,7 @@ def d5(lt, D):
     return fr
 
 def d6(lt, D):
-    fr = bg_dusk(lt, D, 600, 1400, 1.12, 1.18); dark(fr, 130)
+    fr = BGV["d6"](lt, D); dark(fr, 130)
     k = seg(lt, 0.3, 1.6)
     d = ImageDraw.Draw(fr); cx, cy, r = 540, 960, 300
     d.ellipse((cx - r, cy - r, cx + r, cy + r), fill=(80, 170, 100))
@@ -393,11 +477,10 @@ def d6(lt, D):
     return fr
 
 def d7(lt, D):
-    fr = bg_dusk(lt, D, 560, 1450, 1.1, 1.18); dark(fr, 60)
+    fr = BGV["d7"](lt, D); dark(fr, 60)
     man(fr, lt, 380, 1620, 1.4, skin=3, hair=4, shirt=0, mood="surprised", pose="shrug")
     paste_c(fr, V.bill(260, 10), 790, 1150)
-    qmark(fr, lt, 790, 860, 240)
-    big_text(fr, "¿TÚ CUÁNTO PAGARÍAS?", 1740, 82, YEL, seg(lt, 0.3, 0.7))
+    punch(fr, lt, ["TU DINERO", "PERO PAGAS", "PARA SACARLO"])
     return fr
 
 # ======================= SHORT 5: Visa 2018, una sola pieza =======================
@@ -421,11 +504,14 @@ def e1(lt, D):
         for i in range(8):
             a = r.random() * 6.28; L_ = r.uniform(60, 180)
             d.line([(540, 960), (540 + math.cos(a) * L_, 960 + math.sin(a) * L_)], fill=YEL, width=5)
-    big_text(fr, "UNA SOLA PIEZA", 1720, 96, YEL, seg(lt, 0.6, 1.0))
+    man(fr, lt, 300, 1720, 1.1, skin=1, hair=3, shirt=0, mood="angry" if lt > 0.8 else "neutral", card=True, head_shake=seg(lt, 0.9, 2.0))
+    paste_c(fr, img_scale(pos_terminal(lt, "bad" if lt > 0.8 else "wait"), 0.6), 780, 1450)
+    hook_card(fr, lt, "UNA SOLA PIEZA", "FRENÓ MILLONES")
+    big_text(fr, "RECHAZADA", 1820, 80, RED, seg(lt, 2.4, 2.8))
     return fr
 
 def e2(lt, D):
-    fr = bg_dusk(lt, D, 560, 1400, 1.1, 1.15); dark(fr, 90)
+    fr = BGV["e2"](lt, D); dark(fr, 90)
     map_pin(fr, lt, EUROPA, VW * 1.15, 760, 930, 270, "EUROPA", RED, 0.2)
     st = "bad" if int(lt * 1.2) % 2 else "wait"
     paste_c(fr, img_scale(pos_terminal(lt, st), 0.8), 540, 1400)
@@ -433,7 +519,7 @@ def e2(lt, D):
     return fr
 
 def e3(lt, D):
-    fr = bg_dusk(lt, D, 600, 1400, 1.12, 1.18); dark(fr, 130)
+    fr = BGV["e3"](lt, D); dark(fr, 130)
     k = ease_out(seg(lt, 0.3, 2.2))
     if lt > 0.3: big_text(fr, f"{5.2 * k:.1f} MILLONES", 900, 140, RED, seg(lt, 0.3, 0.6))
     big_text(fr, "DE PAGOS FALLARON", 1030, 70, WHITE, seg(lt, 0.5, 0.9))
@@ -485,8 +571,7 @@ def e8(lt, D):
     fr = bg_room((50, 42, 70), (40, 32, 40), (255, 200, 140))
     man(fr, lt, 360, 1620, 1.4, skin=1, hair=0, shirt=5, mood="surprised", pose="shrug", card=True)
     paste_c(fr, img_scale(pos_terminal(lt, "bad"), 0.8), 790, 1150)
-    qmark(fr, lt, 790, 780, 220)
-    big_text(fr, "¿TE HA PASADO?", 1740, 90, YEL, seg(lt, 0.3, 0.7))
+    punch(fr, lt, ["UNA PIEZA", "10 HORAS", "5.2 MILLONES"])
     return fr
 
 # ======================= SHORT 6: Suecia, volvió al billete =======================
@@ -500,14 +585,15 @@ def door_sign(fr, lt, x, y, flip=0.0):
         d.text((x - f.getlength(t) / 2, y - 40), t, font=f, fill=WHITE)
 
 def f1(lt, D):
-    fr = bg_dusk(lt, D, 560, 1450, 1.1, 1.16); dark(fr, 60)
+    fr = BGV["f1"](lt, D); dark(fr, 60)
     shop(fr, lt, 540, 1550, 700, "TIENDA", 0.9, (60, 120, 220))
-    door_sign(fr, lt, 540, 620, seg(lt, 1.0, 1.8))
-    big_text(fr, "EL PAÍS QUE VOLVIÓ AL BILLETE", 1760, 66, YEL, seg(lt, 0.4, 0.8))
+    door_sign(fr, lt, 540, 960, seg(lt, 1.0, 1.8))
+    man(fr, lt, lerp(1180, 820, ease_out(seg(lt, 0, 1.2))), 1760, 1.1, skin=0, hair=2, shirt=3, mood="happy" if lt > 1.8 else "neutral", walk=lt * 9 if lt < 1.2 else None)
+    hook_card(fr, lt, "EL PAÍS SIN EFECTIVO", "VOLVIÓ AL BILLETE")
     return fr
 
 def f2(lt, D):
-    fr = bg_dusk(lt, D, 560, 1400, 1.1, 1.15); dark(fr, 100)
+    fr = BGV["f2"](lt, D); dark(fr, 100)
     map_pin(fr, lt, EUROPA, VW * 1.15, 760, 985, 228, "SUECIA", RED, 0.1)
     icons_row(fr, lt, 1350, 10, 1, seg(lt, 0.6, 1.8), 1.0)
     big_text(fr, "1 DE CADA 10 COMPRAS", 1560, 80, YEL, seg(lt, 1.2, 1.6))
@@ -542,7 +628,7 @@ def f5(lt, D):
     return fr
 
 def f6(lt, D):
-    fr = bg_dusk(lt, D, 560, 1450, 1.1, 1.16); dark(fr, 80)
+    fr = BGV["f6"](lt, D); dark(fr, 80)
     tilt = lerp(-14, 16, ease_in_out(seg(lt, 0.3, 2.0)))
     d = ImageDraw.Draw(fr); a_ = math.radians(tilt); x, y, L_ = 540, 1150, 330
     d.polygon([(x - 70, y + 220), (x + 70, y + 220), (x, y + 20)], fill=(90, 90, 110))
@@ -555,34 +641,35 @@ def f6(lt, D):
     return fr
 
 def f7(lt, D):
-    fr = bg_dusk(lt, D, 560, 1450, 1.1, 1.18); dark(fr, 60)
+    fr = BGV["f7"](lt, D); dark(fr, 60)
     man(fr, lt, 380, 1620, 1.4, skin=0, hair=1, shirt=2, mood="neutral", pose="shrug")
     paste_c(fr, V.bill(260), 790, 1150)
-    qmark(fr, lt, 790, 860, 240)
-    big_text(fr, "¿VA A DESAPARECER?", 1740, 88, YEL, seg(lt, 0.3, 0.7))
+    punch(fr, lt, ["EL PAÍS", "MÁS DIGITAL", "VOLVIÓ AL PAPEL"])
     return fr
 
 # ======================= SHORT 7: México, 85 de cada 100 =======================
 def g1(lt, D):
-    fr = bg_dusk(lt, D, 560, 1450, 1.1, 1.16); dark(fr, 40)
+    fr = BGV["g1"](lt, D); dark(fr, 40)
     shop(fr, lt, 540, 1450, 760, "TIENDITA", 1.0, (230, 70, 60))
     man(fr, lt, 300, 1700, 1.1, skin=2, hair=1, shirt=3, mood="happy")
     k = seg(lt, 0.6, 1.4); paste_c(fr, V.bill(170, -8), lerp(380, 640, k), lerp(1300, 1250, k))
     man(fr, lt, 760, 1700, 1.0, skin=1, hair=3, shirt=1, mood="happy")
-    counter(fr, lt, 1.0, 2.6, 85, 520, "{:,}", " DE CADA 100", 110, YEL, label="PREFIEREN EFECTIVO EN COMPRAS CHICAS")
+    hook_card(fr, lt, "85 DE CADA 100", "PAGAN EN EFECTIVO")
+    if lt > 2.4: counter(fr, lt, 2.4, 3.6, 85, 520, "{:,}", " DE CADA 100", 110, YEL, label="PREFIEREN EFECTIVO EN COMPRAS CHICAS")
     return fr
 
 def g2(lt, D):
-    fr = bg_dusk(lt, D, 560, 1450, 1.08, 1.12); dark(fr, 40)
+    fr = BGV["g2"](lt, D); dark(fr, 40)
     t1, t2, t3 = 0.0, D * 0.33, D * 0.62
     if lt >= t1: shop(fr, lt, 230, 1050, 360, "TIENDITA", 1.0, (230, 70, 60))
     if lt >= t2: stall(fr, lt, 760, 1080, 400, (230, 120, 60))
     if lt >= t3: paste_c(fr, img_scale(V.vehicle("bus", lt), 0.95), lerp(1200, 540, ease_out(seg(lt, t3, t3 + 0.6))), 1460)
+    walkers(fr, lt, 1560, 3, 7, 0.55)
     tag(fr, lt, t1 + 0.1, 230, 1150, "LA TIENDITA", WHITE); tag(fr, lt, t2 + 0.1, 760, 1150, "EL MERCADO", WHITE); tag(fr, lt, t3 + 0.3, 540, 1700, "EL TRANSPORTE", WHITE)
     return fr
 
 def g3(lt, D):
-    fr = bg_dusk(lt, D, 600, 1450, 1.12, 1.18); dark(fr, 110)
+    fr = BGV["g3"](lt, D); dark(fr, 110)
     icons_row(fr, lt, 1200, 10, 6, seg(lt, 0.2, 1.4), 1.0, "people")
     paste_c(fr, img_scale(V.bank_card(300), 0.8), 540, 760)
     if lt > 1.0:
@@ -600,7 +687,7 @@ def g4(lt, D):
     return fr
 
 def g5(lt, D):
-    fr = bg_dusk(lt, D, 560, 1450, 1.12, 1.18); dark(fr, 120)
+    fr = BGV["g5"](lt, D); dark(fr, 120)
     big_text(fr, "3", 900, 520, YEL, seg(lt, 0.0, 0.4))
     big_text(fr, "COSAS PARA HACER HOY", 1300, 80, WHITE, seg(lt, 0.3, 0.7))
     return fr
@@ -633,7 +720,7 @@ def g8(lt, D):
     return fr
 
 def g9(lt, D):
-    fr = bg_dusk(lt, D, 560, 1450, 1.1, 1.18); dark(fr, 60)
+    fr = BGV["g9"](lt, D); dark(fr, 60)
     man(fr, lt, 360, 1620, 1.4, skin=2, hair=3, shirt=4, mood="happy", pose="stand")
     d = ImageDraw.Draw(fr)
     for i in range(3):
