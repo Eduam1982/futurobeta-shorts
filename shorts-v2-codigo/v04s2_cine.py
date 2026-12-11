@@ -225,8 +225,8 @@ def d3(lt, D):
     k = seg(lt, 0.3, 1.6); d = ImageDraw.Draw(fr); cx, cy, r = 540, 950, 300
     d.ellipse((cx - r, cy - r, cx + r, cy + r), fill=(80, 170, 100))
     d.pieslice((cx - r, cy - r, cx + r, cy + r), -90, -90 + 360 * 0.15 * k, fill=RED)
-    counter(fr, lt, 0.3, 1.6, 15, 1430, "{:,}", " DE CADA 100", 110, RED, label="SOLO POR SACAR SU DINERO")
-    hero(fr, lt, 880, 1800, 0.9, P4, mood="angry")
+    counter(fr, lt, 0.3, 1.6, 15, 1360, "{:,}", " DE CADA 100", 110, RED, label="SOLO POR SACAR SU DINERO")
+    hero(fr, lt, 540, 1890, 0.75, P4, mood="angry")
     return fr
 def d4(lt, D):
     fr = bg_street(lt, D)
@@ -239,7 +239,7 @@ def d5(lt, D):
     paste_c(fr, img_scale(V.phone_screen(lt, 260, 480, "ok"), 1.0), 300, 1000)
     wallet(fr, lt, 780, 1150, seg(lt, 0.8, 1.4), 2, 0.9)
     hero(fr, lt, 560, 1780, 1.0, P4, mood="happy")
-    tag(fr, lt, 0.3, 300, 1330, "TRANSFERENCIA", GREEN); tag(fr, lt, 1.0, 780, 1330, "BILLETES GUARDADOS", YEL)
+    tag(fr, lt, 0.3, 300, 690, "TRANSFERENCIA", GREEN); tag(fr, lt, 1.0, 690, 960, "BILLETES GUARDADOS", YEL)
     return fr
 def d6(lt, D):
     fr = bg_day(lt, D)
@@ -327,7 +327,7 @@ def f3(lt, D):
     return fr
 def f4(lt, D):
     fr = bg_room((70, 60, 90), (60, 50, 60), (255, 210, 150))
-    doc(fr, lt, 540, 820, "LEY", seg(lt, 1.4, 1.8), 460, "APROBADA", RED)
+    doc(fr, lt, 540, 930, "LEY", seg(lt, 1.4, 1.8), 420, "APROBADA", RED)
     shop(fr, lt, 260, 1640, 380, "SÚPER", 1.0, (220, 60, 60))
     d = ImageDraw.Draw(fr); x, y = 820, 1420
     d.rounded_rectangle((x - 190, y - 160, x + 190, y + 220), 16, fill=(230, 235, 240)); d.rectangle((x - 30, y - 110, x + 30, y + 50), fill=GREEN); d.rectangle((x - 80, y - 60, x + 80, y), fill=GREEN)
