@@ -422,7 +422,10 @@ SHORTS2 = {
 if __name__ == "__main__":
     n = int(sys.argv[1]); scenes, mo, name, share, hud = SHORTS2[n]
     sh = ShortHUD(n, scenes, mo, base=BASE, share=share, hud=hud)
-    if len(sys.argv) > 2 and sys.argv[2] == "grid":
+    if len(sys.argv) > 2 and sys.argv[2] == "portada":
+        os.makedirs(BASE + "/portadas", exist_ok=True)
+        print(sh.portada(BASE + "/portadas/" + name.replace("_cine.mp4", "_portada.jpg"), 1.0))
+    elif len(sys.argv) > 2 and sys.argv[2] == "grid":
         kit_cine._CUR = sh
         ts = [0.9] + [round(sh.starts[i] + (sh.starts[i + 1] - sh.starts[i]) * 0.7, 2) for i in range(len(scenes))]
         ims = [sh.frame(t).resize((300, 533)) for t in ts]

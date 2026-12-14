@@ -329,6 +329,16 @@ class Short:
         ImageDraw.Draw(fr).rectangle((0, 0, VW * t / self.T, 10), fill=YEL)
         return fr.convert("RGB")
 
+    def portada(self, out, t=1.0):
+        """Portada llamativa (13 dic 2026): el cuadro del gancho (pregunta gigante + persona + objeto),
+        sin subtítulos, sin banda superior ni barra de progreso. JPEG 1080x1920 para YouTube/TikTok."""
+        global _CUR
+        _CUR = self
+        fr = self.scene_at(0, t)
+        fr.alpha_composite(VIG)
+        fr.convert("RGB").save(out, quality=90)
+        return out
+
     def render(self, out, frames=None, procs=4):
         global _CUR
         _CUR = self
