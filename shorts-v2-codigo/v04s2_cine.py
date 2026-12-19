@@ -7,7 +7,7 @@ import sys, os, math, random
 from v04s_cine import *
 import kit_cine
 
-BASE = "/home/claude/v04s2"
+BASE = os.environ.get("V04BASE", "/home/claude/v04s2")
 
 # ---------- contador fijo (como la altura y el tiempo del reel de referencia) ----------
 def hud_box(fr, label, value, col=YEL, y=475):
