@@ -282,16 +282,261 @@ def hud1(p, t, sh=None):
     hora = {0: "0", 1: "0", 2: "2", 3: "4", 4: "24", 5: "24", 6: "24"}.get(i, "0")
     return ("SIN LUZ", f"HORA {hora}", YEL if hora in ("0", "2") else RED)
 
+# ================= SHORT 2 (20 dic 2026): tu primera hora — estructura "momento normal → de repente → qué hacer" =================
+# Fuentes: Ready.gov / Cruz Roja (desconectar aparatos, linterna no velas), USDA (refrigerador 4 h cerrado),
+# FCC/FEMA (mensajes de texto pasan cuando las llamadas no), CDC (monóxido de carbono: sin olor, mortal).
+def hanging_lamp(fr, x, y, on=1.0):
+    d = ImageDraw.Draw(fr)
+    d.line([(x, 0), (x, y - 60)], fill=(40, 40, 48), width=8)
+    d.pieslice((x - 150, y - 110, x + 150, y + 110), 180, 360, fill=(170, 120, 50))
+    d.ellipse((x - 46, y - 30, x + 46, y + 46), fill=lerpc((90, 90, 96), (255, 244, 200), on))
+    if on > 0.05: glow(fr, x, y + 120, 1100, (255, 225, 160), 120 * on)
+
+def table(fr, x, y, w=760):
+    d = ImageDraw.Draw(fr)
+    d.rounded_rectangle((x - w / 2, y, x + w / 2, y + 46), 14, fill=(130, 84, 50))
+    for k in (-1, 1): d.rectangle((x + k * (w / 2 - 60) - 18, y + 46, x + k * (w / 2 - 60) + 18, y + 380), fill=(105, 66, 40))
+    d.ellipse((x - 150, y - 34, x + 150, y + 16), fill=(245, 245, 240)); d.ellipse((x - 100, y - 26, x + 100, y + 6), fill=(196, 110, 60))
+    d.rectangle((x + 220, y - 90, x + 270, y), fill=(200, 225, 240))
+
+def outlet(fr, lt, x, y, pulled=0.0):
+    d = ImageDraw.Draw(fr)
+    d.rounded_rectangle((x - 90, y - 120, x + 90, y + 120), 22, fill=(238, 238, 232), outline=(170, 170, 160), width=5)
+    for dy in (-45, 45):
+        d.ellipse((x - 32, y + dy - 32, x + 32, y + dy + 32), fill=(215, 215, 208))
+        d.rectangle((x - 18, y + dy - 12, x - 10, y + dy + 12), fill=(40, 40, 40)); d.rectangle((x + 10, y + dy - 12, x + 18, y + dy + 12), fill=(40, 40, 40))
+    px = x + 260 * ease_out(pulled)
+    d.line([(px + 70, y - 45), (px + 420, y + 60), (px + 640, y + 40)], fill=(30, 30, 34), width=20)
+    d.rounded_rectangle((px - 40, y - 95, px + 90, y + 5), 18, fill=(30, 30, 34))
+
+def flashlight(fr, lt, x, y, on=1.0, ang=-0.35):
+    L = Image.new("RGBA", (VW, VH), (0, 0, 0, 0)); dl = ImageDraw.Draw(L)
+    if on > 0:
+        ex, ey = x + math.cos(ang) * 1400, y + math.sin(ang) * 1400
+        nx, ny = -math.sin(ang), math.cos(ang)
+        dl.polygon([(x, y), (ex + nx * 420, ey + ny * 420), (ex - nx * 420, ey - ny * 420)], fill=(255, 245, 190, int(90 * on)))
+        L = L.filter(ImageFilter.GaussianBlur(20))
+    fr.alpha_composite(L); d = ImageDraw.Draw(fr)
+    bx, by = x - math.cos(ang) * 170, y - math.sin(ang) * 170
+    d.line([(bx, by), (x, y)], fill=(40, 44, 56), width=56); d.ellipse((x - 40, y - 40, x + 40, y + 40), fill=(255, 250, 220) if on else (80, 80, 80))
+
+def candle(fr, lt, x, y, s=1.0, fire=0.0):
+    d = ImageDraw.Draw(fr)
+    d.rounded_rectangle((x - 40 * s, y - 180 * s, x + 40 * s, y), 10, fill=(245, 236, 210))
+    fl = 1 + 0.1 * math.sin(lt * 17)
+    d.ellipse((x - 22 * s, y - 260 * s * fl, x + 22 * s, y - 180 * s), fill=(255, 190, 60)); d.ellipse((x - 10 * s, y - 230 * s, x + 10 * s, y - 186 * s), fill=(255, 245, 200))
+    glow(fr, x, y - 210 * s, 380 * s, (255, 180, 80), 120)
+    if fire > 0:
+        L = Image.new("RGBA", (VW, VH), (0, 0, 0, 0)); dl = ImageDraw.Draw(L)
+        for i in range(7):
+            fx = x - 260 + i * 90; h = (260 + 120 * math.sin(lt * 9 + i)) * fire
+            dl.polygon([(fx - 60, y), (fx + 60, y), (fx + 10 * math.sin(lt * 7 + i), y - h)], fill=(255, 120 + i * 15, 40, 230))
+        fr.alpha_composite(L.filter(ImageFilter.GaussianBlur(4))); glow(fr, x, y - 200, 1200 * fire, (255, 110, 30), 160 * fire)
+
+def big_x(fr, x, y, s, k):
+    if k <= 0: return
+    d = ImageDraw.Draw(fr); r = s * ease_back(clamp(k))
+    d.line([(x - r, y - r), (x + r, y + r)], fill=RED, width=int(s * 0.16)); d.line([(x + r, y - r), (x - r, y + r)], fill=RED, width=int(s * 0.16))
+
+def generator(fr, lt, x, y, s=1.0, run=1.0):
+    d = ImageDraw.Draw(fr); w, h = 420 * s, 300 * s; j = 4 * math.sin(lt * 40) * run
+    d.rectangle((x - w / 2 - 20, y - h / 2 - 20 + j, x + w / 2 + 20, y + h / 2 + j), outline=(40, 40, 40), width=int(16 * s))
+    d.rounded_rectangle((x - w / 2 + 20, y - h / 2 + 10 + j, x + w / 2 - 20, y + h / 2 - 20 + j), 20, fill=(235, 170, 40))
+    d.rectangle((x - w * 0.3, y - h * 0.25 + j, x + w * 0.05, y + h * 0.15 + j), fill=(50, 50, 56))
+    d.rectangle((x + w / 2 + 10, y - h * 0.2 + j, x + w / 2 + 70, y - h * 0.05 + j), fill=(70, 70, 76))
+
+def smoke(fr, lt, x, y, k):
+    if k <= 0: return
+    L = Image.new("RGBA", (VW, VH), (0, 0, 0, 0)); dl = ImageDraw.Draw(L)
+    for i in range(14):
+        r = (120 + i * 26) * (0.4 + k); a = (lt * 0.5 + i * 0.37) % 1.0
+        cx = x + 240 * math.sin(i * 1.7 + lt) * k; cy = y - 900 * a * k - i * 10
+        dl.ellipse((cx - r, cy - r * 0.7, cx + r, cy + r * 0.7), fill=(150, 150, 158, int(95 * k * (1 - a * 0.5))))
+    fr.alpha_composite(L.filter(ImageFilter.GaussianBlur(18)))
+
+def msg_content(state):
+    def c(d, w, h):
+        f = F(int(w * 0.1), "Black")
+        if state == "call":
+            d.ellipse((w * 0.32, h * 0.18, w * 0.68, h * 0.36), fill=(90, 100, 130)); d.text((w * 0.42, h * 0.22), "M", font=F(int(w * 0.14), "Black"), fill=WHITE)
+            t = "LLAMADA FALLIDA"; f2 = F(int(w * 0.075), "Black"); d.text((w / 2 - f2.getlength(t) / 2, h * 0.44), t, font=f2, fill=(255, 120, 120))
+            d.ellipse((w * 0.4, h * 0.72, w * 0.6, h * 0.83), fill=RED)
+        else:
+            d.rounded_rectangle((w * 0.14, h * 0.3, w * 0.9, h * 0.44), 24, fill=(60, 170, 90))
+            d.text((w * 0.2, h * 0.335), "ESTOY BIEN", font=f, fill=WHITE)
+            t = "ENVIADO ✓"; d.text((w * 0.4, h * 0.47), t, font=F(int(w * 0.09), "Black"), fill=(150, 255, 170))
+    return c
+
+ROOM = ((70, 80, 120), (110, 90, 70))
+def u1(lt, D):  # Estás cenando tranquilo... y de repente, se va la luz.
+    off = seg(lt, 2.7, 3.0)
+    fr = bg_room(*ROOM, (255, 210, 150)); hanging_lamp(fr, 540, 820, 1 - off)
+    hero(fr, lt, 540, 1520, 1.1, P, mood="surprised" if off > 0.5 else "happy", sitting=True)
+    table(fr, 540, 1380)
+    dark(fr, 430 * off)
+    if off > 0.5: big_text(fr, "¡DE REPENTE!", 1700, 130, YEL, ease_back(seg(lt, 2.75, 3.1)))
+    beta_corner(fr, lt, k=seg(lt, 0.0, 0.4))
+    hook_card(fr, lt, "¿Y SI TODO EL PLANETA", "SE QUEDA SIN LUZ?")
+    return fr
+def u2(lt, D):  # No solo en tu cuadra: en todo el planeta.
+    fr = bg_space(lt); off = seg(lt, 0.2, 1.8)
+    paste_c(fr, V.globe(lt, 860, 1 - off, 0.25 + lt * 0.02), 540, 1150)
+    tag(fr, lt, 0.0, 540, 1560, "NO SOLO TU CUADRA", WHITE)
+    if lt > 1.2: big_text(fr, "TODO EL PLANETA", 1760, 104, YEL, ease_back(seg(lt, 1.2, 1.6)))
+    return fr
+def u3(lt, D):  # Esto es lo que haces en la primera hora.
+    fr = bg_room(*ROOM); dark(fr, 430)
+    glow(fr, 600, 1120, 900, (140, 200, 255), 110)
+    hero(fr, lt, 540, 1820, 1.6, P, mood="angry", pose="phone", phone=True, phone_state="ok")
+    big_text(fr, "TU PRIMERA HORA", 700, 118, YEL, ease_back(seg(lt, 0.2, 0.6)))
+    return fr
+def u4(lt, D):  # Uno: desconecta tus aparatos.
+    fr = bg_room(*ROOM); dark(fr, 360)
+    tv(fr, lt, 720, 900, 520, 0.0)
+    outlet(fr, lt, 300, 1300, seg(lt, 0.3, 1.0))
+    hero(fr, lt, 800, 1830, 1.3, P, mood="neutral")
+    big_text(fr, "1. DESCONECTA", 1740, 110, YEL, ease_back(seg(lt, 0.1, 0.5)))
+    return fr
+def u5(lt, D):  # Cuando la luz regrese, el golpe de corriente los puede quemar.
+    fr = bg_room(*ROOM, (255, 210, 150)); back = seg(lt, 0.4, 0.7)
+    dark(fr, 360 * (1 - back))
+    tv(fr, lt, 540, 1000, 640, back)
+    if lt > 1.4:
+        fr.alpha_composite(V.sparks(seg(lt, 1.4, 2.6) * 0.9, 540, 1000, 40, 1.4))
+        glow(fr, 540, 1000, 900, (255, 230, 120), 200 * (1 - seg(lt, 1.4, 2.4)))
+        big_text(fr, "¡PUM!", 760, 150, RED, ease_back(seg(lt, 1.4, 1.7)))
+    tag(fr, lt, 0.5, 540, 1500, "GOLPE DE CORRIENTE", YEL)
+    big_text(fr, "SE PUEDEN QUEMAR", 1740, 96, RED, seg(lt, 1.8, 2.2))
+    return fr
+def u6(lt, D):  # Dos: no abras el refrigerador.
+    fr = bg_room(*ROOM); dark(fr, 360)
+    fridge(fr, lt, 360, 1150, 380, 0.0)
+    hero(fr, lt, 800, 1830, 1.3, P, mood="angry", pose="shrug")
+    big_x(fr, 360, 1150, 170, seg(lt, 0.3, 0.6))
+    big_text(fr, "2. NO LO ABRAS", 1740, 110, YEL, ease_back(seg(lt, 0.1, 0.5)))
+    return fr
+def u7(lt, D):  # Cerrado, mantiene la comida segura hasta cuatro horas.
+    fr = bg_room(*ROOM); dark(fr, 360)
+    fridge(fr, lt, 330, 1180, 380, 0.0)
+    paste_c(fr, V.clock_face(lt, 4, 0, 300, ring=True), 790, 1100)
+    big_text(fr, "HASTA 4 HORAS", 700, 130, YEL, ease_back(seg(lt, 0.2, 0.6)))
+    big_text(fr, "COMIDA SEGURA", 1740, 100, GREEN, seg(lt, 1.0, 1.4))
+    return fr
+def u8(lt, D):  # Tres: usa linterna, no velas.
+    fr = bg_room(*ROOM); dark(fr, 440)
+    flashlight(fr, lt, 640, 1150, 1.0, -0.45)
+    hero(fr, lt, 640, 1830, 1.3, P, mood="happy")
+    candle(fr, lt, 250, 1500, 1.0)
+    big_x(fr, 250, 1380, 120, seg(lt, 0.5, 0.8))
+    big_text(fr, "3. LINTERNA, NO VELAS", 1740, 92, YEL, ease_back(seg(lt, 0.1, 0.5)))
+    return fr
+def u9(lt, D):  # Las velas pueden causar un incendio.
+    fr = bg_room(*ROOM); dark(fr, 420)
+    d = ImageDraw.Draw(fr)
+    d.rectangle((560, 420, 980, 1480), fill=(90, 110, 160))
+    candle(fr, lt, 620, 1480, 1.1, fire=seg(lt, 0.5, 1.8))
+    big_text(fr, "¡INCENDIO!", 760, 150, RED, ease_back(seg(lt, 1.0, 1.4)))
+    return fr
+def u10(lt, D):  # Cuatro: no llames, manda mensajes.
+    fr = bg_room(*ROOM); dark(fr, 380)
+    paste_c(fr, V.phone_screen(lt, 560, 1000, "ok", msg_content("call")), 540, 1150)
+    tag(fr, lt, 0.6, 540, 1560, "NO ENTRA", RED, WHITE)
+    big_text(fr, "4. NO LLAMES", 1740, 110, YEL, ease_back(seg(lt, 0.1, 0.5)))
+    return fr
+def u11(lt, D):  # Los mensajes pasan cuando las llamadas no entran.
+    fr = bg_room(*ROOM); dark(fr, 380)
+    paste_c(fr, V.phone_screen(lt, 560, 1000, "ok", msg_content("msg")), 540, 1150)
+    big_text(fr, "MANDA MENSAJES", 1740, 104, GREEN, ease_back(seg(lt, 0.3, 0.7)))
+    return fr
+def u12(lt, D):  # Y cinco: nunca prendas un generador o un asador dentro de casa.
+    fr = bg_room(*ROOM); dark(fr, 300)
+    generator(fr, lt, 540, 1250, 1.2)
+    smoke(fr, lt, 640, 1150, seg(lt, 0.4, 2.0) * 0.6)
+    big_x(fr, 540, 1250, 260, seg(lt, 1.2, 1.5))
+    big_text(fr, "5. NUNCA ADENTRO", 1740, 104, YEL, ease_back(seg(lt, 0.1, 0.5)))
+    return fr
+def u13(lt, D):  # Su gas no huele, y puede matarte.
+    fr = bg_room(*ROOM); dark(fr, 300)
+    generator(fr, lt, 300, 1400, 0.8)
+    smoke(fr, lt, 540, 1300, 0.6 + 0.4 * seg(lt, 0.0, 1.5))
+    hero(fr, lt, 760, 1830, 1.3, P, mood="worried")
+    tag(fr, lt, 0.2, 540, 700, "NO HUELE · NO SE VE", WHITE)
+    big_text(fr, "PUEDE MATARTE", 1740, 110, RED, ease_back(seg(lt, 1.0, 1.4)))
+    return fr
+def u14(lt, D):  # ¿Cuál de estas no sabías?
+    fr = bg_room(*ROOM); dark(fr, 300)
+    hero(fr, lt, 540, 1850, 1.55, P, mood="surprised", pose="shrug")
+    punch(fr, lt, ["¿CUÁL DE ESTAS", "NO SABÍAS?"], 660, cols=(WHITE, YEL))
+    return fr
+
+def hud_s2(p, t, sh=None):
+    i = max(j for j in range(len(sh.scenes)) if sh.starts[j] <= t) if sh else 0
+    n = [0, 0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 5][min(i, 13)]
+    return ("PRIMERA HORA", f"{n} DE 5", YEL if n < 5 else GREEN)
+
+def beta_corner(fr, lt, x=880, base=1230, h=230, k=1.0):
+    """Beta (robot del canal) pequeño a la derecha, lejos de los títulos (pedido de Alexander, 20 dic 2026)."""
+    from characters import host
+    b = host(lt, 0.0, "worried" if lt > 2.8 else "happy", wave=lt < 2.6, scale=1.0)
+    s = h / b.height * ease_back(clamp(k)); b = b.resize((max(1, int(b.width * s)), max(1, int(b.height * s))))
+    fr.alpha_composite(b, (int(x - b.width / 2), int(base - b.height)))
+
+def portada_s2(sh, out):
+    kit_cine._CUR = sh
+    fr = sh.scenes[0](3.4, sh.starts[1]).convert("RGBA")
+    L = Image.new("RGBA", (VW, VH), (0, 0, 0, 0)); dl = ImageDraw.Draw(L)
+    for y in range(0, 900, 6): dl.rectangle((0, y, VW, y + 6), fill=(0, 0, 0, int(170 * (1 - y / 900))))
+    fr.alpha_composite(L)
+    big_text(fr, "¿TODO EL PLANETA", 300, 112, WHITE, 1.0)
+    big_text(fr, "SIN LUZ?", 450, 150, WHITE, 1.0)
+    big_text(fr, "TU PRIMERA HORA", 640, 120, YEL, 1.0)
+    fr.alpha_composite(VIG); fr.convert("RGB").save(out, quality=90); return out
+
+# ---------- subtítulos GIGANTES al centro (20 dic 2026, idea del referente: 1-2 palabras grandes) ----------
+def chunks_big(sents, lines):
+    out = []
+    for txt, (st, du) in zip(sents, lines):
+        words = txt.split(); groups, cur = [], []
+        for w in words:
+            if cur and (len(" ".join(cur + [w])) > 13 or len(cur) >= 2):
+                groups.append(cur); cur = []
+            cur.append(w)
+        if cur: groups.append(cur)
+        tot = sum(len(" ".join(g)) + 1 for g in groups); acc = 0
+        for g in groups:
+            l = len(" ".join(g)) + 1; a = st + du * acc / tot; acc += l; b = st + du * acc / tot
+            out.append((a + kit_cine.LEAD, b + kit_cine.LEAD, g))
+    return out
+
+def big_caps(fr, t, chunks, y=1000):
+    for i, (a, b, words) in enumerate(chunks):
+        nb = chunks[i + 1][0] if i + 1 < len(chunks) else b + 0.6
+        if not (a <= t < max(b, min(nb, b + 0.4))): continue
+        txt = " ".join(words).upper().strip(".,:;")
+        size = 150; f = F(size, "Black")
+        while f.getlength(txt) > VW - 70 and size > 70: size -= 6; f = F(size, "Black")
+        k = ease_back(seg(t, a, a + 0.18)); s = 0.75 + 0.25 * k
+        L = Image.new("RGBA", (VW, VH), (0, 0, 0, 0)); dl = ImageDraw.Draw(L)
+        fs = F(int(size * s), "Black"); w = fs.getlength(txt)
+        hi = any(c.isdigit() for c in txt) or len(words) == 1
+        dl.text((VW / 2 - w / 2, y - size * s / 2), txt, font=fs, fill=YEL if hi else WHITE, stroke_width=int(12 * s), stroke_fill=(10, 10, 14))
+        sh = L.filter(ImageFilter.GaussianBlur(10)); sh = Image.merge("RGBA", (*Image.new("RGB", L.size, (0, 0, 0)).split(), sh.getchannel("A")))
+        fr.alpha_composite(sh); fr.alpha_composite(L)
+        return
+
 SHORTS5 = {
     1: ([s1, s2, s3, s4, s5, s6, s7, s8, s9, s10, s11], 30.0, "V05S1_si_el_planeta_se_queda_sin_luz_cine.mp4", "QUIEN NUNCA TIENE LINTERNA", hud_v2),
+    2: ([u1, u2, u3, u4, u5, u6, u7, u8, u9, u10, u11, u12, u13, u14], 30.0, "V05S2_tu_primera_hora_sin_luz_cine.mp4", "QUIEN SIEMPRE PRENDE VELAS", hud_s2),
 }
 
 if __name__ == "__main__":
     n = int(sys.argv[1]); scenes, mo, name, share, hud = SHORTS5[n]
     sh = ShortHUD(n, scenes, mo, base=BASE, share=share, hud=hud)
+    # (20 dic 2026) Alexander eligió el estilo actual: subtítulos normales arriba (chunks_big/big_caps quedan sin usar)
     if len(sys.argv) > 2 and sys.argv[2] == "portada":
         os.makedirs(BASE + "/portadas", exist_ok=True)
-        print(sh.portada(BASE + "/portadas/" + name.replace("_cine.mp4", "_portada.jpg"), 1.0))
+        out = BASE + "/portadas/" + name.replace("_cine.mp4", "_portada.jpg")
+        print(portada_s2(sh, out) if n == 2 else sh.portada(out, 1.0))
     elif len(sys.argv) > 2 and sys.argv[2] == "grid":
         kit_cine._CUR = sh
         ts = [0.9] + [round(sh.starts[i] + (sh.starts[i + 1] - sh.starts[i]) * 0.7, 2) for i in range(len(scenes))]
