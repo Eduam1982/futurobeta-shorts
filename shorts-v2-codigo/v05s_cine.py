@@ -374,15 +374,15 @@ def u1(lt, D):  # Estás cenando tranquilo... y de repente, se va la luz.
     hero(fr, lt, 540, 1520, 1.1, P, mood="surprised" if off > 0.5 else "happy", sitting=True)
     table(fr, 540, 1380)
     dark(fr, 430 * off)
-    if off > 0.5: big_text(fr, "¡DE REPENTE!", 1700, 130, YEL, ease_back(seg(lt, 2.75, 3.1)))
+    if off > 0.5: big_text(fr, "¡DE REPENTE!", 1540, 130, YEL, ease_back(seg(lt, 2.75, 3.1)))
     beta_corner(fr, lt, k=seg(lt, 0.0, 0.4))
     hook_card(fr, lt, "¿Y SI TODO EL PLANETA", "SE QUEDA SIN LUZ?")
     return fr
 def u2(lt, D):  # No solo en tu cuadra: en todo el planeta.
     fr = bg_space(lt); off = seg(lt, 0.2, 1.8)
-    paste_c(fr, V.globe(lt, 860, 1 - off, 0.25 + lt * 0.02), 540, 1150)
-    tag(fr, lt, 0.0, 540, 1560, "NO SOLO TU CUADRA", WHITE)
-    if lt > 1.2: big_text(fr, "TODO EL PLANETA", 1760, 104, YEL, ease_back(seg(lt, 1.2, 1.6)))
+    paste_c(fr, V.globe(lt, 760, 1 - off, 0.25 + lt * 0.02), 540, 1080)
+    tag(fr, lt, 0.0, 540, 650, "NO SOLO TU CUADRA", WHITE)
+    if lt > 1.2: big_text(fr, "TODO EL PLANETA", 1540, 104, YEL, ease_back(seg(lt, 1.2, 1.6)))
     return fr
 def u3(lt, D):  # Esto es lo que haces en la primera hora.
     fr = bg_room(*ROOM); dark(fr, 430)
@@ -395,7 +395,7 @@ def u4(lt, D):  # Uno: desconecta tus aparatos.
     tv(fr, lt, 720, 900, 520, 0.0)
     outlet(fr, lt, 300, 1300, seg(lt, 0.3, 1.0))
     hero(fr, lt, 800, 1830, 1.3, P, mood="neutral")
-    big_text(fr, "1. DESCONECTA", 1740, 110, YEL, ease_back(seg(lt, 0.1, 0.5)))
+    big_text(fr, "1. DESCONECTA", 1540, 110, YEL, ease_back(seg(lt, 0.1, 0.5)))
     return fr
 def u5(lt, D):  # Cuando la luz regrese, el golpe de corriente los puede quemar.
     fr = bg_room(*ROOM, (255, 210, 150)); back = seg(lt, 0.4, 0.7)
@@ -405,22 +405,22 @@ def u5(lt, D):  # Cuando la luz regrese, el golpe de corriente los puede quemar.
         fr.alpha_composite(V.sparks(seg(lt, 1.4, 2.6) * 0.9, 540, 1000, 40, 1.4))
         glow(fr, 540, 1000, 900, (255, 230, 120), 200 * (1 - seg(lt, 1.4, 2.4)))
         big_text(fr, "¡PUM!", 760, 150, RED, ease_back(seg(lt, 1.4, 1.7)))
-    tag(fr, lt, 0.5, 540, 1500, "GOLPE DE CORRIENTE", YEL)
-    big_text(fr, "SE PUEDEN QUEMAR", 1740, 96, RED, seg(lt, 1.8, 2.2))
+    tag(fr, lt, 0.5, 540, 1400, "GOLPE DE CORRIENTE", YEL)
+    big_text(fr, "SE PUEDEN QUEMAR", 1540, 96, RED, seg(lt, 1.8, 2.2))
     return fr
 def u6(lt, D):  # Dos: no abras el refrigerador.
     fr = bg_room(*ROOM); dark(fr, 360)
     fridge(fr, lt, 360, 1150, 380, 0.0)
     hero(fr, lt, 800, 1830, 1.3, P, mood="angry", pose="shrug")
     big_x(fr, 360, 1150, 170, seg(lt, 0.3, 0.6))
-    big_text(fr, "2. NO LO ABRAS", 1740, 110, YEL, ease_back(seg(lt, 0.1, 0.5)))
+    big_text(fr, "2. NO LO ABRAS", 1540, 110, YEL, ease_back(seg(lt, 0.1, 0.5)))
     return fr
 def u7(lt, D):  # Cerrado, mantiene la comida segura hasta cuatro horas.
     fr = bg_room(*ROOM); dark(fr, 360)
     fridge(fr, lt, 330, 1180, 380, 0.0)
     paste_c(fr, V.clock_face(lt, 4, 0, 300, ring=True), 790, 1100)
     big_text(fr, "HASTA 4 HORAS", 700, 130, YEL, ease_back(seg(lt, 0.2, 0.6)))
-    big_text(fr, "COMIDA SEGURA", 1740, 100, GREEN, seg(lt, 1.0, 1.4))
+    big_text(fr, "COMIDA SEGURA", 1540, 100, GREEN, seg(lt, 1.0, 1.4))
     return fr
 def u8(lt, D):  # Tres: usa linterna, no velas.
     fr = bg_room(*ROOM); dark(fr, 440)
@@ -428,7 +428,7 @@ def u8(lt, D):  # Tres: usa linterna, no velas.
     hero(fr, lt, 640, 1830, 1.3, P, mood="happy")
     candle(fr, lt, 250, 1500, 1.0)
     big_x(fr, 250, 1380, 120, seg(lt, 0.5, 0.8))
-    big_text(fr, "3. LINTERNA, NO VELAS", 1740, 92, YEL, ease_back(seg(lt, 0.1, 0.5)))
+    big_text(fr, "3. LINTERNA, NO VELAS", 1540, 92, YEL, ease_back(seg(lt, 0.1, 0.5)))
     return fr
 def u9(lt, D):  # Las velas pueden causar un incendio.
     fr = bg_room(*ROOM); dark(fr, 420)
@@ -439,21 +439,21 @@ def u9(lt, D):  # Las velas pueden causar un incendio.
     return fr
 def u10(lt, D):  # Cuatro: no llames, manda mensajes.
     fr = bg_room(*ROOM); dark(fr, 380)
-    paste_c(fr, V.phone_screen(lt, 560, 1000, "ok", msg_content("call")), 540, 1150)
-    tag(fr, lt, 0.6, 540, 1560, "NO ENTRA", RED, WHITE)
-    big_text(fr, "4. NO LLAMES", 1740, 110, YEL, ease_back(seg(lt, 0.1, 0.5)))
+    paste_c(fr, V.phone_screen(lt, 500, 900, "ok", msg_content("call")), 540, 1060)
+    tag(fr, lt, 0.6, 540, 1380, "NO ENTRA", RED, WHITE)
+    big_text(fr, "4. NO LLAMES", 1540, 110, YEL, ease_back(seg(lt, 0.1, 0.5)))
     return fr
 def u11(lt, D):  # Los mensajes pasan cuando las llamadas no entran.
     fr = bg_room(*ROOM); dark(fr, 380)
-    paste_c(fr, V.phone_screen(lt, 560, 1000, "ok", msg_content("msg")), 540, 1150)
-    big_text(fr, "MANDA MENSAJES", 1740, 104, GREEN, ease_back(seg(lt, 0.3, 0.7)))
+    paste_c(fr, V.phone_screen(lt, 500, 900, "ok", msg_content("msg")), 540, 1060)
+    big_text(fr, "MANDA MENSAJES", 1540, 104, GREEN, ease_back(seg(lt, 0.3, 0.7)))
     return fr
 def u12(lt, D):  # Y cinco: nunca prendas un generador o un asador dentro de casa.
     fr = bg_room(*ROOM); dark(fr, 300)
     generator(fr, lt, 540, 1250, 1.2)
     smoke(fr, lt, 640, 1150, seg(lt, 0.4, 2.0) * 0.6)
     big_x(fr, 540, 1250, 260, seg(lt, 1.2, 1.5))
-    big_text(fr, "5. NUNCA ADENTRO", 1740, 104, YEL, ease_back(seg(lt, 0.1, 0.5)))
+    big_text(fr, "5. NUNCA ADENTRO", 1540, 104, YEL, ease_back(seg(lt, 0.1, 0.5)))
     return fr
 def u13(lt, D):  # Su gas no huele, y puede matarte.
     fr = bg_room(*ROOM); dark(fr, 300)
@@ -461,7 +461,7 @@ def u13(lt, D):  # Su gas no huele, y puede matarte.
     smoke(fr, lt, 540, 1300, 0.6 + 0.4 * seg(lt, 0.0, 1.5))
     hero(fr, lt, 760, 1830, 1.3, P, mood="worried")
     tag(fr, lt, 0.2, 540, 700, "NO HUELE · NO SE VE", WHITE)
-    big_text(fr, "PUEDE MATARTE", 1740, 110, RED, ease_back(seg(lt, 1.0, 1.4)))
+    big_text(fr, "PUEDE MATARTE", 1540, 110, RED, ease_back(seg(lt, 1.0, 1.4)))
     return fr
 def u14(lt, D):  # ¿Cuál de estas no sabías?
     fr = bg_room(*ROOM); dark(fr, 300)
@@ -474,7 +474,7 @@ def hud_s2(p, t, sh=None):
     n = [0, 0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 5][min(i, 13)]
     return ("PRIMERA HORA", f"{n} DE 5", YEL if n < 5 else GREEN)
 
-def beta_corner(fr, lt, x=880, base=1230, h=230, k=1.0):
+def beta_corner(fr, lt, x=830, base=1230, h=230, k=1.0):
     """Beta (robot del canal) pequeño a la derecha, lejos de los títulos (pedido de Alexander, 20 dic 2026)."""
     from characters import host
     b = host(lt, 0.0, "worried" if lt > 2.8 else "happy", wave=lt < 2.6, scale=1.0)
@@ -524,6 +524,50 @@ def big_caps(fr, t, chunks, y=1000):
         fr.alpha_composite(sh); fr.alpha_composite(L)
         return
 
+# ---------- MEJORAS 20 dic 2026 (guías Motion Skills / short-form-video, aplicadas a nuestro motor) ----------
+# 1) Zona segura 9:16: nada importante en los 320 px de abajo (y > 1600), 120 px arriba ni 120 px a la derecha.
+# 2) "Golpe" visual cada 2-4 s: zoom de golpe al entrar a cada escena y otro a mitad de las escenas largas (intervalos desiguales).
+# 3) Final que empata con el inicio: el cierre se funde al primer cuadro para que el Short se repita sin corte.
+# 4) Recordatorio de suscripción a la mitad, sin voz (regla 15 del formato).
+class ShortV5(ShortHUD):
+    def scene_at(self, i, t):
+        a, b = self.starts[i], self.starts[i + 1]; D = b - a; lt = t - a
+        fr = self.scenes[i](lt, D)
+        z = 1.0 + 0.03 * clamp(lt / max(D, 0.1)) + 0.09 * (1 - ease_out(clamp(lt / 0.28)))
+        if D > 3.2:  # segundo golpe en un punto desigual de la escena
+            m = D * (0.52 if i % 2 else 0.61); z += 0.06 * (1 - ease_out(clamp((lt - m) / 0.25))) * (lt >= m)
+        if z > 1.001:
+            cw, ch = VW / z, VH / z; x0, y0 = (VW - cw) / 2, (VH - ch) * 0.45
+            fr = fr.resize((VW, VH), Image.BILINEAR, box=(x0, y0, x0 + cw, y0 + ch))
+        return fr
+    def frame(self, t):
+        fr = super().frame(t)
+        # recordatorio a la mitad (2.2 s): Beta + botón SUSCRÍBETE + "¿TE ESTÁ GUSTANDO?"
+        m0 = self.vend * 0.5
+        if m0 <= t < m0 + 2.2:
+            im = fr.convert("RGBA"); lt = t - m0; k = ease_back(seg(lt, 0, 0.3)) * (1 - seg(lt, 1.9, 2.2))
+            from characters import host
+            b = host(lt, 0.0, "happy", wave=True, scale=1.0); sc = 270 / b.height * max(k, 0.01)
+            b = b.resize((max(1, int(b.width * sc)), max(1, int(b.height * sc))))
+            im.alpha_composite(b, (180 - b.width // 2, 1450 - b.height))
+            pressed = lt > 1.1
+            btn = Image.new("RGBA", (480, 120), (0, 0, 0, 0)); d = ImageDraw.Draw(btn)
+            d.rounded_rectangle((0, 0, 479, 119), 60, fill=(90, 96, 112) if pressed else (230, 40, 40))
+            f = F(54, "ExtraBold"); tx = "SUSCRITO" if pressed else "SUSCRÍBETE"; d.text((240 - f.getlength(tx) / 2, 28), tx, font=f, fill=WHITE)
+            paste_c(im, img_scale(btn, max(k, 0.01) * (0.92 if 1.1 < lt < 1.22 else 1.0)), 620, 1300)
+            f2 = F(66, "Black"); tx = "¿TE ESTÁ GUSTANDO?"
+            L = Image.new("RGBA", (VW, VH), (0, 0, 0, 0)); dl = ImageDraw.Draw(L)
+            dl.text((540 - f2.getlength(tx) / 2, 1040), tx, font=f2, fill=(255, 255, 255, int(255 * k)), stroke_width=9, stroke_fill=(0, 0, 0, int(255 * k)))
+            im.alpha_composite(L); fr = im.convert("RGB")
+        # final que empata con el inicio (últimos 0.4 s del cierre)
+        if t > self.T - 0.4:
+            f0 = self.frame_first()
+            fr = Image.blend(fr.convert("RGB"), f0, ease_in_out(seg(t, self.T - 0.4, self.T)))
+        return fr
+    def frame_first(self):
+        if not hasattr(self, "_f0"): self._f0 = super().frame(0.0).convert("RGB")
+        return self._f0
+
 SHORTS5 = {
     1: ([s1, s2, s3, s4, s5, s6, s7, s8, s9, s10, s11], 30.0, "V05S1_si_el_planeta_se_queda_sin_luz_cine.mp4", "QUIEN NUNCA TIENE LINTERNA", hud_v2),
     2: ([u1, u2, u3, u4, u5, u6, u7, u8, u9, u10, u11, u12, u13, u14], 30.0, "V05S2_tu_primera_hora_sin_luz_cine.mp4", "QUIEN SIEMPRE PRENDE VELAS", hud_s2),
@@ -531,7 +575,7 @@ SHORTS5 = {
 
 if __name__ == "__main__":
     n = int(sys.argv[1]); scenes, mo, name, share, hud = SHORTS5[n]
-    sh = ShortHUD(n, scenes, mo, base=BASE, share=share, hud=hud)
+    sh = (ShortV5 if n >= 2 else ShortHUD)(n, scenes, mo, base=BASE, share=share, hud=hud)
     # (20 dic 2026) Alexander eligió el estilo actual: subtítulos normales arriba (chunks_big/big_caps quedan sin usar)
     if len(sys.argv) > 2 and sys.argv[2] == "portada":
         os.makedirs(BASE + "/portadas", exist_ok=True)
