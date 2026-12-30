@@ -543,7 +543,7 @@ class ShortV5(ShortHUD):
     def frame(self, t):
         fr = super().frame(t)
         # recordatorio a la mitad (2.2 s): Beta + botón SUSCRÍBETE + "¿TE ESTÁ GUSTANDO?"
-        m0 = self.vend * 0.5
+        m0 = getattr(self, "mid_t", self.vend * 0.5)   # se puede mover para no tapar lo importante
         if m0 <= t < m0 + 2.2:
             im = fr.convert("RGBA"); lt = t - m0; k = ease_back(seg(lt, 0, 0.3)) * (1 - seg(lt, 1.9, 2.2))
             from characters import host

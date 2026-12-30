@@ -21,4 +21,4 @@ acabado.activar()
 class ShortV6(ShortV5):
     def scene_at(self, i, t):
         fr = super().scene_at(i, t)
-        return acabado.grade(fr, t).convert("RGB")
+        return acabado.grade(fr, t).convert("RGBA")
