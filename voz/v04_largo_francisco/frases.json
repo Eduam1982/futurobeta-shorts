@@ -1,0 +1,326 @@
+[
+{
+"b": 0,
+"text": "Vas a la tienda, sacas un billete para pagar… y te dicen que ya no vale nada.",
+"start": 0,
+"end": 5.295
+},
+{
+"b": 0,
+"text": "Suena a película, pero le pasó a todo un país en una sola noche.",
+"start": 5.295,
+"end": 9.656
+},
+{
+"b": 0,
+"text": "Y en otros lugares pasó justo al revés: el efectivo fue lo único que funcionó.",
+"start": 9.656,
+"end": 14.593
+},
+{
+"b": 0,
+"text": "Hoy vas a ver qué pasaría si el dinero en efectivo desapareciera, con casos que ya ocurrieron.",
+"start": 14.593,
+"end": 20.036
+},
+{
+"b": 1,
+"text": "Primero, una pregunta:",
+"start": 20.036,
+"end": 21.774
+},
+{
+"b": 1,
+"text": "¿cuánto dependes del efectivo?",
+"start": 21.774,
+"end": 23.764
+},
+{
+"b": 1,
+"text": "En México, según el Banco de México, noventa y uno de cada cien personas usan efectivo en sus gastos diarios.",
+"start": 23.764,
+"end": 30.544
+},
+{
+"b": 1,
+"text": "Y en las compras de menos de quinientos pesos, ochenta y cinco de cada cien prefieren pagar con billetes y monedas.",
+"start": 30.544,
+"end": 36.851
+},
+{
+"b": 1,
+"text": "Es cierto que los pagos digitales crecen: hace diez años, el efectivo era tres cuartas partes de lo que se pagaba en las tiendas, y hoy es como un tercio.",
+"start": 36.851,
+"end": 45.478
+},
+{
+"b": 1,
+"text": "Pero casi seis de cada diez personas siguen sin tarjeta de crédito.",
+"start": 45.478,
+"end": 49.623
+},
+{
+"b": 1,
+"text": "Para millones, el efectivo no es una costumbre.",
+"start": 49.623,
+"end": 52.653
+},
+{
+"b": 1,
+"text": "Es la única opción.",
+"start": 52.653,
+"end": 53.995
+},
+{
+"b": 2,
+"text": "Ahora, ¿qué pasa el día que el efectivo deja de servir?",
+"start": 53.995,
+"end": 57.549
+},
+{
+"b": 2,
+"text": "India lo vivió.",
+"start": 57.549,
+"end": 59.163
+},
+{
+"b": 2,
+"text": "El ocho de noviembre de dos mil dieciséis, el primer ministro anunció en televisión que a la medianoche los billetes de quinientas y mil rupias dejarían de valer.",
+"start": 59.163,
+"end": 68.242
+},
+{
+"b": 2,
+"text": "Eran ochenta y seis de cada cien billetes del país.",
+"start": 68.242,
+"end": 71.602
+},
+{
+"b": 2,
+"text": "La idea era combatir el dinero escondido y la corrupción.",
+"start": 71.602,
+"end": 74.865
+},
+{
+"b": 2,
+"text": "El problema: los billetes nuevos no estaban listos.",
+"start": 74.865,
+"end": 78.576
+},
+{
+"b": 2,
+"text": "Según investigadores de Harvard, el gobierno solo había impreso una pequeña parte de lo que se necesitaba, y los cajeros tuvieron que ajustarse para darlos.",
+"start": 78.576,
+"end": 86.922
+},
+{
+"b": 2,
+"text": "El efectivo en la calle cayó setenta y cinco por ciento casi de un día para otro.",
+"start": 86.922,
+"end": 91.787
+},
+{
+"b": 2,
+"text": "Y quédate, porque al final te digo tres cosas que puedes hacer hoy para que no te pase.",
+"start": 91.787,
+"end": 96.914
+},
+{
+"b": 3,
+"text": "Las primeras semanas fueron de filas.",
+"start": 96.914,
+"end": 99.21
+},
+{
+"b": 3,
+"text": "Horas frente a bancos y cajeros, comerciantes que no aceptaban los billetes viejos, gente que volvió al trueque.",
+"start": 99.21,
+"end": 106.037
+},
+{
+"b": 3,
+"text": "Y algo parecido pasó en Nigeria a inicios de dos mil veintitrés.",
+"start": 106.037,
+"end": 109.809
+},
+{
+"b": 3,
+"text": "El banco central cambió el diseño de los billetes, pero los nuevos casi no llegaron.",
+"start": 109.809,
+"end": 114.745
+},
+{
+"b": 3,
+"text": "Los cajeros quedaron vacíos y apareció un mercado de efectivo: puestos que vendían billetes con comisión.",
+"start": 114.745,
+"end": 120.968
+},
+{
+"b": 3,
+"text": "Hubo quien pagó quince de cada cien solo por sacar su propio dinero.",
+"start": 120.968,
+"end": 125.203
+},
+{
+"b": 3,
+"text": "La lección: el dinero puede estar en tu cuenta, pero si no lo puedes usar en la calle, es como si no lo tuvieras.",
+"start": 125.203,
+"end": 131.918
+},
+{
+"b": 4,
+"text": "Pero aquí viene el giro.",
+"start": 131.918,
+"end": 133.365
+},
+{
+"b": 4,
+"text": "¿Y si lo que falla no es el efectivo, sino todo lo digital?",
+"start": 133.365,
+"end": 137.385
+},
+{
+"b": 4,
+"text": "El veintiocho de abril de dos mil veinticinco, España se quedó sin luz.",
+"start": 137.385,
+"end": 141.712
+},
+{
+"b": 4,
+"text": "Las terminales de pago y los cajeros se apagaron, y ese día el gasto de las familias cayó treinta y cuatro por ciento.",
+"start": 141.712,
+"end": 148.471
+},
+{
+"b": 4,
+"text": "En los bares y tiendas que abrieron, solo compraba quien traía billetes.",
+"start": 148.471,
+"end": 152.611
+},
+{
+"b": 4,
+"text": "En dos mil dieciocho, una sola pieza dañada en un centro de datos de Visa hizo fallar cinco punto dos millones de pagos en Europa durante diez horas.",
+"start": 152.611,
+"end": 161.598
+},
+{
+"b": 4,
+"text": "Y en México lo vivió Acapulco.",
+"start": 161.598,
+"end": 163.938
+},
+{
+"b": 4,
+"text": "Después del huracán Otis, en octubre de dos mil veintitrés, cientos de sucursales y cajeros quedaron sin servicio.",
+"start": 163.938,
+"end": 170.288
+},
+{
+"b": 4,
+"text": "Cinco días después, el Banco de México y los bancos lanzaron el Plan Billetes, con módulos custodiados por el ejército para que la gente pudiera retirar efectivo sin comisión.",
+"start": 170.288,
+"end": 179.801
+},
+{
+"b": 5,
+"text": "Y el caso más curioso:",
+"start": 179.801,
+"end": 181.375
+},
+{
+"b": 5,
+"text": "Suecia.",
+"start": 181.375,
+"end": 182.391
+},
+{
+"b": 5,
+"text": "Es uno de los países que más cerca estuvo de eliminar el efectivo.",
+"start": 182.391,
+"end": 186.226
+},
+{
+"b": 5,
+"text": "Hoy solo una de cada diez compras se paga con billetes, y muchas tiendas dejaron de aceptarlos.",
+"start": 186.226,
+"end": 191.927
+},
+{
+"b": 5,
+"text": "Pero en enero de dos mil veinticuatro, un ciberataque a una empresa de sistemas dejó a tiendas y supermercados sin poder cobrar.",
+"start": 191.927,
+"end": 198.904
+},
+{
+"b": 5,
+"text": "El banco central empezó a recomendar que las familias tengan efectivo guardado, y el gobierno presentó una ley para que supermercados y farmacias tengan que aceptar billetes.",
+"start": 198.904,
+"end": 207.937
+},
+{
+"b": 5,
+"text": "El país más digital decidió no soltar el papel.",
+"start": 207.937,
+"end": 211.2
+},
+{
+"b": 6,
+"text": "Entonces, ¿qué pasaría si el efectivo desapareciera?",
+"start": 211.2,
+"end": 214.594
+},
+{
+"b": 6,
+"text": "Los casos muestran lo mismo: los primeros en sufrir serían quienes no tienen cuenta ni tarjeta, las tienditas, los mercados y el transporte.",
+"start": 214.594,
+"end": 222.978
+},
+{
+"b": 6,
+"text": "Y cuando lo digital falla, el efectivo es el plan B.",
+"start": 222.978,
+"end": 227.296
+},
+{
+"b": 6,
+"text": "Por eso, tres cosas que puedes hacer hoy.",
+"start": 227.296,
+"end": 230.02
+},
+{
+"b": 6,
+"text": "Uno: guarda un poco de efectivo en casa para emergencias.",
+"start": 230.02,
+"end": 232.992
+},
+{
+"b": 6,
+"text": "Dos: ten al menos dos formas de pago, por ejemplo tarjeta y efectivo.",
+"start": 232.992,
+"end": 238.001
+},
+{
+"b": 6,
+"text": "Tres: anota en papel el teléfono de tu banco, por si pierdes el celular.",
+"start": 238.001,
+"end": 242.442
+},
+{
+"b": 7,
+"text": "Y ahora te pregunto a ti: si mañana desapareciera el efectivo, ¿qué sería lo primero que no podrías pagar?",
+"start": 242.442,
+"end": 248.786
+},
+{
+"b": 7,
+"text": "Déjalo en los comentarios.",
+"start": 248.786,
+"end": 250.315
+},
+{
+"b": 7,
+"text": "Y si te gustó, suscríbete a Futuro Beta.",
+"start": 250.315,
+"end": 253.048
+}
+]
