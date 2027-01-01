@@ -59,12 +59,17 @@ def _lut():
     return [np.uint8(np.round(c * 255)) for c in (r, g, b)]
 LUT_R, LUT_G, LUT_B = _lut()
 
-_yy, _xx = np.mgrid[0:VH, 0:VW]
-_d = ((_xx - VW / 2) / (VW * 0.78)) ** 2 + ((_yy - VH * 0.47) / (VH * 0.64)) ** 2
-VIGN = np.clip(1 - 0.32 * _d, 0.55, 1.0).astype(np.float32)
-VIGN8 = (VIGN * 255).astype(np.uint8)
-_rng = np.random.default_rng(7)
-GRAIN = [(_rng.normal(0, 5.0, (VH // 2, VW // 2))).astype(np.int8) for _ in range(6)]
+def set_size(w, h):
+    """Prepara viñeta y grano para otro tamaño de cuadro (p. ej. 1920x1080 en videos largos)."""
+    global VW, VH, VIGN, VIGN8, GRAIN
+    VW, VH = w, h
+    _yy, _xx = np.mgrid[0:VH, 0:VW]
+    _d = ((_xx - VW / 2) / (VW * 0.78)) ** 2 + ((_yy - VH * 0.47) / (VH * 0.64)) ** 2
+    VIGN = np.clip(1 - 0.32 * _d, 0.55, 1.0).astype(np.float32)
+    VIGN8 = (VIGN * 255).astype(np.uint8)
+    _rng = np.random.default_rng(7)
+    GRAIN = [(_rng.normal(0, 5.0, (VH // 2, VW // 2))).astype(np.int8) for _ in range(6)]
+set_size(1080, 1920)
 
 def grade(img, t=0.0, bloom=0.22):
     """Mapeo tonal + bloom + grano + viñeta sobre la escena (antes de subtítulos y contador)."""
